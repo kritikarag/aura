@@ -2,6 +2,8 @@
 
 Aura is a private journaling and support web app for people dealing with depression, loneliness, childhood trauma and strained relationships. It works in English and Hindi and runs in any phone browser.
 
+**Try it:** [aura-test-fs5z.netlify.app](https://aura-test-fs5z.netlify.app)
+
 > **Early prototype.** Aura is for adults (18+) and isn't a replacement for therapy, a doctor or emergency help.
 > In India, if you're in danger, call **112**. To talk to a trained counsellor (free, 24×7), call **Tele-MANAS: 14416** or **1-800-891-4416**.
 
@@ -9,89 +11,90 @@ Aura is a private journaling and support web app for people dealing with depress
 
 Many people struggle alone. Therapy is expensive and often taboo, retelling your past to every new person is exhausting, and most tools either take sides or just tell you what you want to hear. Aura is a neutral space to understand yourself, calm down in hard moments, and find your way back to real people and real help, whether you're healing from what was done to you or changing patterns you want to leave behind.
 
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/02-today.png" width="200"><br><sub>Today</sub></td>
+<td align="center"><img src="docs/screenshots/04-journal.png" width="200"><br><sub>Journal</sub></td>
+<td align="center"><img src="docs/screenshots/05-entry.png" width="200"><br><sub>Entry with a suggested read</sub></td>
+<td align="center"><img src="docs/screenshots/06-my-story.png" width="200"><br><sub>My Story</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/10-help-now.png" width="200"><br><sub>Help now</sub></td>
+<td align="center"><img src="docs/screenshots/11-exercise-library.png" width="200"><br><sub>Exercise library</sub></td>
+<td align="center"><img src="docs/screenshots/12-breathe.png" width="200"><br><sub>Breathing exercise</sub></td>
+<td align="center"><img src="docs/screenshots/13-leaves-on-a-stream.png" width="200"><br><sub>Leaves on a stream</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/14-pause-plan.png" width="200"><br><sub>Pause plan</sub></td>
+<td align="center"><img src="docs/screenshots/03-body-checkin.png" width="200"><br><sub>Body check-in</sub></td>
+<td align="center"><img src="docs/screenshots/07-learn.png" width="200"><br><sub>Learn</sub></td>
+<td align="center"><img src="docs/screenshots/08-wall.png" width="200"><br><sub>The Wall (preview)</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/09-support.png" width="200"><br><sub>Support (preview)</sub></td>
+<td align="center"><img src="docs/screenshots/15-hindi.png" width="200"><br><sub>Hindi</sub></td>
+<td align="center"><img src="docs/screenshots/16-feedback.png" width="200"><br><sub>Feedback form</sub></td>
+<td align="center"><img src="docs/screenshots/01-welcome.png" width="200"><br><sub>Welcome screen</sub></td>
+</tr>
+</table>
+
+<sub>Screenshots use sample data.</sub>
+
 ## Features
 
-### Journal
-- Write, or tap the mic and talk (voice typing works in Chrome; other browsers can use the keyboard's own mic).
-- Guided prompts or free writing, with a daily mood check-in.
-- Look back at older entries to see how far you've come.
+- **Journal:** write, or tap the mic and talk. Guided prompts, a daily mood check-in, and a look back at older entries.
+- **My Story:** write your history once in three layers (short, fuller, private), and choose which one a listener sees.
+- **Calm now:** 13 short exercises in four groups (breathing, body and senses, imagery, thinking). Star the ones that help to make them your go-to, and use eyes-closed mode for voice or soft-tone guidance.
+- **Pause plan:** a personal plan for when anger rises, one tap away.
+- **Body check-in:** optional daily symptom chips, recurring patterns, a "worth showing a doctor" card based on fixed rules, and an editable doctor summary. It never gives medicine advice and has no weight targets.
+- **Learn:** short cards, an article and book picks based on research and researchers' books, each with its source and strength of evidence. Aura can suggest a card based on what you write, matched on the device.
+- **The Wall (preview):** anonymous sharing, kind replies, "ask to talk" (both people must agree), and same-theme groups.
+- **Support (preview):** waitlists for support circles, hosted in-person gatherings and a step-by-step therapy ladder.
+- **Safety:** Help now on every screen, a gentle on-device check that offers help if an entry suggests danger, a PIN screen, and helplines throughout.
+- **Feedback:** an in-app form for testers.
+- **AI reflection (off in this test round):** an opt-in reflection on a single entry that mirrors without simply agreeing, gently names the writer's own part, and never diagnoses or labels anyone.
 
-### Reflect with Aura (AI)
-- An opt-in reflection on a single entry, written by an AI.
-- It mirrors what you wrote, validates feelings without confirming one-sided interpretations, and asks gentle questions.
-- When it's relevant, it kindly points out the writer's own part (for example, snapping or crossing a boundary), framed as growth, never blame.
-- It never diagnoses, labels anyone, flatters, or acts as a companion.
-- If an entry suggests danger, it points to Tele-MANAS and trusted people.
+## How it works
 
-### My Story
-- Write your history once, in three layers: short, fuller and private.
-- Choose which layer a listener sees, so you never have to start from the beginning.
-- Optional tags for things that are hard to put into words.
+![Architecture](docs/architecture.png)
 
-### Calm now
-- 13 short exercises in four groups:
-  - **Breathing:** long-exhale breath, box breathing, double sigh
-  - **Body and senses:** 5-4-3-2-1, tense and release, butterfly hug, hand on heart, looking around slowly
-  - **Imagery:** leaves on a stream, a calm place, Just watch (animated scenes)
-  - **Thinking:** count back by 7, worry later
-- Star the ones that help, and they become your go-to on Today and Help now.
-- Eyes-closed mode, with voice or soft-tone guidance.
+- **One file, no build step.** The whole app is `index.html` (HTML, CSS and vanilla JavaScript), served by Netlify. Every push to `main` deploys automatically.
+- **Private by design.** Journal entries, My Story, pause plans and body logs are stored only in the browser's `localStorage`. There are no accounts and no analytics.
+- **Only two things can leave the phone:** feedback a tester chooses to submit (Netlify Forms), and, when it's switched on, a single entry sent for AI reflection through a Cloudflare Worker to the Claude API.
+- **Safety logic runs on the device:** crisis-language checks, doctor-alert rules and Learn suggestions all run locally.
 
-### Pause plan
-- A personal plan for when anger rises: triggers, early warning signs, what to do instead, and what to say.
-- Opens in one tap from Today or Help now.
-
-### Body check-in
-- Optional daily chips: sleep, appetite, energy, hair fall, headaches, stomach, unintended weight loss.
-- Shows recurring patterns, and a "worth showing a doctor" card based on fixed rules.
-- Generates an editable doctor summary. It never gives medicine advice, has no weight targets, and never praises weight loss.
-
-### Learn
-- Short cards, an article and book picks based on research and books by researchers, not pop psychology.
-- Each card names its source and its strength of evidence, and ends with a journal prompt.
-- Optional suggestions based on your entries (matched on the device, never during a crisis).
-
-### The Wall (preview)
-- Share entries anonymously, choose the kind of response you want, reply kindly, and ask to talk (both people must agree).
-- Same-theme groups, with phone numbers, links and handles blocked.
-- *In this test version, Wall activity stays on each tester's own device.*
-
-### Support (preview)
-- Waitlists for support circles, hosted in-person gatherings (reviewed by facilitators, held in public venues) and a step-by-step therapy ladder.
-
-### Safety and privacy
-- A **Help now** button on every screen, with calm tools, Tele-MANAS and 112.
-- A gentle, on-device check that offers help if an entry suggests someone may be in danger. No one else is alerted.
-- Optional PIN lock.
-- **Journals are stored only on the device** (browser storage). There are no accounts and no analytics.
-- Only entries a user chooses to "Reflect" on are sent to the AI (Anthropic's Claude), through the Worker. The Worker doesn't store or log them, and Anthropic doesn't use API data for training by default.
+For details on data storage, each feature's logic, the reflection rules and the Worker, see **[docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)**.
 
 ## Project structure
 
-| File | What it is |
+| Path | What it is |
 |---|---|
-| `index.html` | The whole app: HTML, CSS and JavaScript in one file, served by GitHub Pages |
-| `worker.js` | Cloudflare Worker that holds the API key, applies daily limits and returns reflections |
+| `index.html` | The whole app |
+| `worker.js` | Cloudflare Worker for AI reflection: holds the API key, applies limits, adds the rules, calls Claude |
 | `SETUP.md` | Step-by-step deployment guide |
+| `docs/HOW-IT-WORKS.md` | Technical details |
+| `docs/architecture.png` | Architecture diagram |
+| `docs/screenshots/` | App screenshots |
 
-## Running it
+## Running your own copy
 
-1. **App:** enable GitHub Pages (Settings → Pages → Deploy from branch → `main` / root). The app is served at `https://<user>.github.io/aura/`.
-2. **Reflection (optional):** deploy `worker.js` on Cloudflare Workers with these settings:
-   - `ANTHROPIC_API_KEY` (secret)
-   - `ALLOWED_ORIGIN` (e.g. `https://<user>.github.io`)
-   - Optional: `MODEL` (default `claude-haiku-5-5`), `PER_USER_DAILY` (default 15), `GLOBAL_DAILY` (default 500), and a KV binding `AURA_LIMITS`
-3. Set `REFLECT_URL` (your Worker address) and `FEEDBACK_URL` (your form link) at the top of the script in `index.html`.
+1. Host `index.html` on any static host (Netlify or GitHub Pages).
+2. Optional, for AI reflection: deploy `worker.js` on Cloudflare Workers with `ANTHROPIC_API_KEY` (secret) and `ALLOWED_ORIGIN` (your site), then set `REFLECT_URL` at the top of `index.html`.
+3. Optional, for feedback: on Netlify, turn on **Forms → Form detection** and redeploy.
 
-See `SETUP.md` for details.
+See [`SETUP.md`](SETUP.md) for full instructions.
 
 ## Known limitations
 
-- The Wall, circles and meetups are previews only. There's no shared backend yet.
+- AI reflection is switched off in the current test round.
+- The Wall, circles and meetups are previews. There's no shared backend yet, so testers can't see each other.
+- The PIN is a privacy screen, not encryption.
 - The Learn content and the doctor-alert thresholds still need review by a clinician.
-- The welcome screen and the long-form article are in English only.
-- Voice input depends on browser support.
+- The welcome screen and the long-form article are English-only.
+- Voice input depends on browser support (it works best in Chrome).
 
 ## Feedback
 
-Testers can use the in-app feedback link. Issues and suggestions are also welcome in this repo.
+Testers can use the in-app **Share feedback** form (on Today and in Settings). Issues and suggestions are also welcome in this repo.

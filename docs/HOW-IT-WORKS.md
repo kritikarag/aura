@@ -1,0 +1,110 @@
+# How Aura works
+
+This document explains how the test version of Aura is built: where data lives, how each feature works under the hood, and what leaves the phone. It's meant for contributors, reviewers and anyone curious about the privacy model.
+
+![Architecture](architecture.png)
+
+## The big picture
+
+- **One file, no build step.** The whole app is `index.html`: plain HTML, CSS and vanilla JavaScript. No framework, no bundler and no server-side code. Netlify serves it as a static file.
+- **Everything runs on the phone.** Screens, logic, safety checks and storage all run in the tester's browser.
+- **Only two things can ever leave the phone:**
+  1. **Feedback**, when a tester chooses to submit the feedback form (sent to Netlify Forms).
+  2. **AI reflection** on a single entry, when a tester taps "Reflect" (sent through a Cloudflare Worker to the Claude API). *This is switched off in the current test round.*
+- **Deployment:** every push to `main` on GitHub triggers an automatic Netlify deploy of `index.html`.
+
+## Where data lives
+
+All personal data is stored in the browser's `localStorage`, under keys prefixed with `aura.`. If storage isn't available (some private modes), the app falls back to in-memory storage for that session.
+
+| Key | What it holds |
+|---|---|
+| `aura.entries` | Journal entries: text, prompt, mood, time, sharing choice, spoken or typed, suggested Learn card |
+| `aura.story` | My Story: short, fuller and private versions, plus tags |
+| `aura.pp` | Pause plan: triggers, warning signs, chosen actions, the line to say, when to come back |
+| `aura.body` | Body check-in chips, by day |
+| `aura.todayMood` | Today's mood check-in |
+| `aura.favs` | Starred calm exercises (the "go-to" list) |
+| `aura.replies`, `aura.felt`, `aura.asks`, `aura.groups` | Wall activity (preview only, stays on the device) |
+| `aura.waitlist`, `aura.circleTheme`, `aura.city` | Support waitlist choices (preview only) |
+| `aura.savedCards`, `aura.learnSuggest` | Saved Learn cards; whether story-based suggestions are on |
+| `aura.lang`, `aura.pal`, `aura.vis`, `aura.eyes`, `aura.pin` | Language, theme, Just watch scene, eyes-closed mode, PIN |
+| `aura.welcomed`, `aura.fbDone`, `aura.fbNudgeOff` | Welcome screen and feedback prompts already seen |
+
+**Settings → Erase all my data** deletes every `aura.` key.
+
+> **Note on the PIN:** the PIN is a privacy screen against someone casually picking up the phone. It is **not encryption**: entries in `localStorage` are stored in plain text. Encrypting entries at rest is on the roadmap.
+
+## Features, under the hood
+
+### Journal and voice
+- Entries are saved to `aura.entries` with their prompt, mood and timestamp.
+- **Talk instead of typing** uses the browser's Web Speech API (`SpeechRecognition`), set to `en-IN` or `hi-IN` to match the app's language. Interim words appear live, and final phrases are added to the text box. Browsers without support fall back to the keyboard's own mic.
+- **Look back** shows an older entry on Today.
+
+### Safety checks (on the device)
+- **Crisis language:** when an entry or a Wall reply is saved, it's checked against an English and Hindi word list (for example "want to die", "जीना नहीं"). If there's a match, Aura shows a gentle "Would you like to talk to someone right now?" prompt with Tele-MANAS and 112. **Nothing is sent anywhere, and no one is alerted.**
+- **Help now** is in the header on every screen. It opens the tester's go-to calm exercises, their pause plan, and the helplines.
+- **Name check:** before an entry is shared to the Wall, capitalised words that look like names are flagged so the writer can remove them.
+- **Contact details in replies:** Wall replies containing phone numbers, links or social handles are blocked.
+
+### Body check-in
+- Symptoms are logged per day in `aura.body`. Today shows any symptom logged on 3 or more of the last 14 days.
+- A **"Worth showing a doctor"** card appears from **fixed rules**, not AI:
+  - unintended weight loss logged on 2 or more of the last 14 days, or
+  - hair fall and weight loss both logged in the last 14 days, or
+  - any symptom logged on 7 or more of the last 14 days.
+- The card lists same-day warning signs (fainting, chest pain, an irregular heartbeat, severe dizziness), and the **doctor summary** builds editable text from the last 14 days of symptoms and moods for the tester to copy.
+- Aura never gives medicine advice, has no weight targets, and hides movement tips when weight loss is logged.
+- *These thresholds are placeholders and still need review by a clinician.*
+
+### Calm now
+- 13 exercises, defined in an `EX` object with an English and a Hindi version of each:
+  - **Breathing patterns** (long-exhale, box, double sigh) run on timed phases that scale a soft circle in and out.
+  - **Guided step exercises** (tense and release, hand on heart, looking around slowly, leaves on a stream, a calm place) move through timed steps, with a Next button to skip ahead.
+  - **Interactive ones:** 5-4-3-2-1 (tap a circle per thing noticed), the butterfly hug (alternating pulses), count back by 7, and worry later (saved as a journal entry).
+  - **Just watch** and **leaves on a stream** draw animated scenes on a `<canvas>`, using colours from the current palette.
+- **Eyes-closed mode** speaks each step with the browser's `speechSynthesis`. Where no voice is available, it plays soft rising and falling tones with the Web Audio API. Phones that support it also vibrate gently on each breath.
+- After each exercise, "How do you feel now?" logs the result locally, and the tester can add the exercise to their go-to list.
+- All animations slow down when the device's reduced-motion setting is on.
+
+### Pause plan (anger)
+- A small form saved to `aura.pp`. When opened, it shows the tester's warning signs, their chosen actions (Breathe and 5-4-3-2-1 start straight away) and their own line in large text.
+
+### My Story
+- Three layers: **short**, **fuller** and **private**. The "preview what a listener sees" panel shows exactly what each sharing level would reveal. The private layer is never shown to anyone.
+
+### Learn
+- Nine research-based cards, an article on expressive writing, and five books, all written in the app.
+- Each card carries its source, a strength-of-evidence label and a journal prompt.
+- **Suggestions:** each card has a keyword pattern. After an entry is saved, the first matching card is suggested. This is skipped if the entry contains crisis language or the mood is "Heavy", and it can be turned off in Settings. Matching happens entirely on the device.
+
+### Wall and Support (previews)
+- These screens show how sharing, replies, "ask to talk" (both people must agree), same-theme groups, support circles, hosted meetups and the therapy ladder will work.
+- **In this test version, everything on them stays on the tester's own device.** There's no shared backend yet, so testers can't see each other.
+
+### Feedback form
+- Built on **Netlify Forms**. A hidden static `<form name="feedback" data-netlify="true">` in `index.html` lets Netlify detect the form at deploy time. The in-app form posts URL-encoded data to `/` with `form-name=feedback`.
+- It sends only the answers, plus the app language and the number of entries written. It never sends journal content. A honeypot field filters out bots.
+- Responses appear in Netlify → Forms (and by email, if notifications are on).
+
+### AI reflection (off in this round)
+- The button only appears when `REFLECT_URL` is set at the top of `index.html`.
+- When it's on, the app sends **one entry**, its prompt and short snippets of up to three recent entries to the Cloudflare Worker in `worker.js`.
+- The **Worker**:
+  - holds the API key as a secret, so it never appears in the app
+  - only accepts requests from the app's own origin
+  - applies per-person and global daily limits (optionally stored in Cloudflare KV)
+  - adds the reflection rules on the server, so the app can't change them
+  - calls the Claude API (Claude Haiku 5.5 by default)
+  - stores and logs nothing
+- **The reflection rules:** mirror without judging, validate feelings but not one-sided interpretations, never minimise real harm, gently name the writer's own part when it's there, offer other readings only as questions, use no labels or diagnoses, never flatter or act as a companion, point out loops, and suggest a small real-world step. If the entry suggests danger, the step is Tele-MANAS or someone the writer trusts.
+
+### Themes and language
+- Colours are CSS custom properties using `light-dark()`, so every theme works in light and dark mode. The theme is set with a `data-pal` attribute on `<html>`.
+- Calm screens switch to a cooler, low-saturation palette, and Help now always stays a warm coral.
+- All interface text lives in a `T` object with `en` and `hi` versions. The welcome screen and the article are English-only for now.
+
+## Deploying your own copy
+
+See [`SETUP.md`](../SETUP.md). In short: host `index.html` on any static host (Netlify, GitHub Pages), optionally deploy `worker.js` on Cloudflare Workers with your own API key, and set `REFLECT_URL` in `index.html`.
