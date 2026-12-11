@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aura prototype</title>
+<title>Aura</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff4ec">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aura">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -291,6 +299,15 @@ fbTheme:"Favourite theme",fbScene:"Favourite Just watch scene",fbEx:"Calm exerci
 fbUnsafe:"Did anything feel unsafe or not right?",fbMissing:"What's missing that you wish Aura had?",
 fbTg:"Telegram username (optional, only if you're happy to be contacted)",fbSend:"Send feedback",fbSending:"Sending…",
 fbThanks:"Thank you. Your feedback has been sent. It really helps.",fbErr:"Couldn't send right now. Check your connection and try again.",
+bkH:"Keep your journal safe",bkP:"Everything in Aura lives only on this phone. If you clear your browser, change phones or remove the app, it's gone. A backup is a file you keep somewhere safe, like your Google Drive, your email or WhatsApp's \"Message yourself\".",
+bkPassL:"Lock the backup with a passphrase (recommended)",bkPassH:"Anyone who opens the file needs this to read it. Aura can't recover a forgotten passphrase, so pick one you'll remember.",
+bkSave:"Save a backup",bkSaved:"Backup saved. Keep it somewhere safe.",bkLast:"Last backup: {d}",bkNever:"No backup yet",
+bkRestoreH:"Restore from a backup",bkRestoreP:"Use this on a new phone, or after installing Aura. It replaces what's on this device now.",bkFileL:"Backup file",bkPass2L:"Passphrase, if the backup is locked",bkRestore:"Replace my data with this backup",
+bkDone:"Restored. Welcome back.",bkWrong:"That passphrase didn't open the backup. Try again.",bkBad:"That doesn't look like an Aura backup.",bkPick:"Choose a backup file first.",bkNeedPass:"This backup is locked. Type its passphrase above.",
+bkNudgeH:"Keep your journal safe",bkNudgeP:"Your entries live only on this phone. Save a backup so you don't lose them.",bkNow:"Back up now",bkLater:"Later",bkBtn:"Back up or restore",
+instH:"Install Aura",instP:"Add Aura to your home screen. It opens like an app, works without internet, and keeps its own icon.",instBtn:"Install Aura",instDone:"Aura is installed on this device.",
+instIOS:"On iPhone: open Aura in Safari, tap the Share button, then \"Add to Home Screen\". The installed app has its own storage, so save a backup here first and restore it there.",
+instOther:"Open your browser menu and choose \"Install app\" or \"Add to Home screen\".",
 fbNudgeH:"How's Aura working for you?",fbNudgeP:"You've been using Aura for a bit. A couple of minutes of honest feedback would help a lot.",fbNotNow:"Not now",
 fbCardP:"Tell us what helped, what didn't, and what's missing. It takes about two minutes.",
 newEntry:"New entry",freeWrite:"Free write",pickPrompt:"Pick a prompt, or just write",placeholder:"Write whatever's on your mind…",
@@ -370,6 +387,15 @@ fbTheme:"पसंदीदा थीम",fbScene:"पसंदीदा 'बस
 fbUnsafe:"क्या कुछ असुरक्षित या ठीक नहीं लगा?",fbMissing:"Aura में क्या कमी है जो आप चाहेंगे?",
 fbTg:"Telegram यूज़रनेम (वैकल्पिक, सिर्फ़ अगर आप संपर्क के लिए तैयार हैं)",fbSend:"राय भेजें",fbSending:"भेजा जा रहा है…",
 fbThanks:"धन्यवाद। आपकी राय भेज दी गई। इससे सच में मदद मिलती है।",fbErr:"अभी नहीं भेज पाए। कनेक्शन जाँचकर फिर कोशिश करें।",
+bkH:"अपनी डायरी सुरक्षित रखें",bkP:"Aura में सब कुछ सिर्फ़ इसी फ़ोन पर रहता है। अगर आप ब्राउज़र साफ़ करें, फ़ोन बदलें या ऐप हटा दें, तो यह मिट जाएगा। बैकअप एक फ़ाइल है जिसे आप किसी सुरक्षित जगह रखते हैं, जैसे Google Drive, अपना ईमेल या WhatsApp पर \"Message yourself\"।",
+bkPassL:"बैकअप को पासफ़्रेज़ से लॉक करें (सुझाया गया)",bkPassH:"फ़ाइल खोलने वाले को इसे पढ़ने के लिए यह चाहिए होगा। भूला हुआ पासफ़्रेज़ Aura वापस नहीं ला सकता, इसलिए ऐसा चुनें जो याद रहे।",
+bkSave:"बैकअप सहेजें",bkSaved:"बैकअप सहेजा गया। इसे सुरक्षित जगह रखें।",bkLast:"पिछला बैकअप: {d}",bkNever:"अभी तक कोई बैकअप नहीं",
+bkRestoreH:"बैकअप से वापस लाएँ",bkRestoreP:"इसे नए फ़ोन पर या Aura इंस्टॉल करने के बाद इस्तेमाल करें। यह इस डिवाइस पर अभी मौजूद डेटा की जगह ले लेगा।",bkFileL:"बैकअप फ़ाइल",bkPass2L:"पासफ़्रेज़, अगर बैकअप लॉक है",bkRestore:"मेरा डेटा इस बैकअप से बदलें",
+bkDone:"वापस आ गया। फिर से स्वागत है।",bkWrong:"इस पासफ़्रेज़ से बैकअप नहीं खुला। फिर से कोशिश करें।",bkBad:"यह Aura का बैकअप नहीं लगता।",bkPick:"पहले बैकअप फ़ाइल चुनें।",bkNeedPass:"यह बैकअप लॉक है। ऊपर इसका पासफ़्रेज़ लिखें।",
+bkNudgeH:"अपनी डायरी सुरक्षित रखें",bkNudgeP:"आपकी एंट्रियाँ सिर्फ़ इसी फ़ोन पर हैं। बैकअप सहेज लें ताकि वे खो न जाएँ।",bkNow:"अभी बैकअप लें",bkLater:"बाद में",bkBtn:"बैकअप या वापस लाएँ",
+instH:"Aura इंस्टॉल करें",instP:"Aura को होम स्क्रीन पर जोड़ें। यह ऐप की तरह खुलता है, बिना इंटरनेट के चलता है और इसका अपना आइकन होता है।",instBtn:"Aura इंस्टॉल करें",instDone:"Aura इस डिवाइस पर इंस्टॉल है।",
+instIOS:"iPhone पर: Aura को Safari में खोलें, शेयर बटन दबाएँ, फिर \"Add to Home Screen\" चुनें। इंस्टॉल किए गए ऐप का स्टोरेज अलग होता है, इसलिए पहले यहाँ बैकअप सहेजें और वहाँ वापस लाएँ।",
+instOther:"अपने ब्राउज़र का मेन्यू खोलें और \"Install app\" या \"Add to Home screen\" चुनें।",
 fbNudgeH:"Aura आपके लिए कैसा चल रहा है?",fbNudgeP:"आप कुछ समय से Aura इस्तेमाल कर रहे हैं। दो मिनट की सच्ची राय बहुत मदद करेगी।",fbNotNow:"अभी नहीं",
 fbCardP:"बताइए क्या काम आया, क्या नहीं, और क्या कमी है। लगभग दो मिनट लगेंगे।",
 newEntry:"नई एंट्री",freeWrite:"खुलकर लिखें",pickPrompt:"कोई सवाल चुनें, या बस लिखें",placeholder:"जो भी मन में है, लिखिए…",
@@ -443,6 +469,58 @@ const store={get(k,d){try{const v=localStorage.getItem("aura."+k);return v===nul
 set(k,v){mem[k]=v;try{localStorage.setItem("aura."+k,JSON.stringify(v))}catch(e){}},
 clear(){for(const k in mem)delete mem[k];try{Object.keys(localStorage).filter(k=>k.startsWith("aura.")).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 
+/* Keeping data safe: persistent storage, install, backup and restore. Nothing here talks to a server. */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(typeof render==="function"&&!view)render()});
+addEventListener("appinstalled",()=>{installEvt=null;if(typeof render==="function")render()});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+async function askPersist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}}
+askPersist();
+const enc=new TextEncoder(),dec=new TextDecoder();
+const toB64=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const BK_SKIP=["pin","bkSnooze","instOff"];   // never put the PIN in a backup
+function backupData(){const d={};
+  try{Object.keys(localStorage).filter(k=>k.startsWith("aura.")).forEach(k=>{try{d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}})}catch(e){}
+  for(const k in mem)if(!(k in d))d[k]=mem[k];
+  BK_SKIP.forEach(k=>delete d[k]);return d}
+async function bkKey(pass,salt){const base=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function makeBackup(pass){const out={app:"aura",version:1,created:new Date().toISOString()},data=backupData();
+  if(!pass)return JSON.stringify({...out,encrypted:false,data});
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await bkKey(pass,salt),enc.encode(JSON.stringify(data)));
+  return JSON.stringify({...out,encrypted:true,salt:toB64(salt),iv:toB64(iv),data:toB64(new Uint8Array(ct))})}
+async function readBackup(text,pass){let o;try{o=JSON.parse(text)}catch(e){throw "bkBad"}
+  if(!o||o.app!=="aura"||!o.data)throw "bkBad";if(!o.encrypted)return o.data;if(!pass)throw "bkNeedPass";
+  try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(o.iv)},await bkKey(pass,fromB64(o.salt)),fromB64(o.data));return JSON.parse(dec.decode(pt))}catch(e){throw "bkWrong"}}
+async function saveBackup(pass){const name="aura-backup-"+new Date().toISOString().slice(0,10)+".json";
+  const file=new File([await makeBackup(pass)],name,{type:"application/json"});let done=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done=true}catch(e){if(e&&e.name==="AbortError")return false}}
+  if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+  store.set("lastBackup",Date.now());return true}
+async function restoreBackup(file,pass){const data=await readBackup(await file.text(),pass);const pin=store.get("pin",null);
+  store.clear();for(const k in data)store.set(k,data[k]);if(pin)store.set("pin",pin);store.set("welcomed",true);store.set("lastBackup",Date.now())}
+function bkNudgeHTML(){const last=store.get("lastBackup",0),n=entries().length,newer=entries().some(e=>e.ts>last);
+  if(!n||!newer||Date.now()<store.get("bkSnooze",0))return "";
+  if(last?Date.now()-last<7*864e5:n<3)return "";
+  return `<div class="card" style="border-color:var(--teal)"><h3>${t("bkNudgeH")}</h3><p class="muted">${t("bkNudgeP")}</p><div class="row"><button class="primary" data-act="bkOpen">${t("bkNow")}</button><button class="ghost" data-act="bkLater">${t("bkLater")}</button></div></div>`}
+function installHTML(){if(isStandalone())return `<p class="note">${t("instDone")}</p>`;
+  return `<p class="muted" style="margin:4px 0 8px">${t("instP")}</p>${installEvt?`<button class="primary" data-act="install">${t("instBtn")}</button>`:`<p class="note">${t(isIOS?"instIOS":"instOther")}</p>`}`}
+function installNudgeHTML(){if(!installEvt||isStandalone()||store.get("instOff",false))return "";
+  return `<div class="card" style="border-color:var(--teal)"><h3>${t("instH")}</h3><p class="muted">${t("instP")}</p><div class="row"><button class="primary" data-act="install">${t("instBtn")}</button><button class="ghost" data-act="instOff">${t("bkLater")}</button></div></div>`}
+function backupSheet(){const last=store.get("lastBackup",0);
+  openSheet(`<h2>${t("bkH")}</h2><p class="muted">${t("bkP")}</p>
+  <label for="bkPass">${t("bkPassL")}</label><input id="bkPass" type="password" autocomplete="new-password"><p class="note">${t("bkPassH")}</p>
+  <p style="margin-top:12px"><button class="primary" data-act="bkSave">${t("bkSave")}</button></p>
+  <p class="note">${last?esc(t("bkLast").replace("{d}",fmt(last))):t("bkNever")}</p>
+  <h3 style="margin-top:22px">${t("bkRestoreH")}</h3><p class="muted">${t("bkRestoreP")}</p>
+  <label for="bkFile">${t("bkFileL")}</label><input id="bkFile" type="file" accept=".json,application/json">
+  <label for="bkPass2">${t("bkPass2L")}</label><input id="bkPass2" type="password" autocomplete="current-password">
+  <p style="margin-top:12px"><button data-act="bkRestore" style="color:var(--coral)">${t("bkRestore")}</button></p>
+  <button class="ghost" data-act="closeSheet">${t("close")}</button>`)}
 let lang=store.get("lang","en"),tab="today",view=null,sample=null,dict=null,tts=null,micOn=false,comp={draft:"",voice:false};
 const t=k=>T[lang][k];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -487,7 +565,7 @@ function todayHTML(){
   const e=entries(),mood=store.get("todayMood",null);
   const p=todayPromptText();
   const old=e.length>1?e[e.length-1]:null;
-  return `${fbNudgeHTML()}<h1>${t("hello")}</h1>
+  return `${installNudgeHTML()||bkNudgeHTML()||fbNudgeHTML()}<h1>${t("hello")}</h1>
   <div class="glow" aria-hidden="true"><span>${t("breathe")}</span></div>
   <div class="card"><h3>${t("calmNow")}</h3>${calmToolsHTML()}<p style="margin:12px 0 0"><button data-act="pp">${store.get("pp",null)?t("ppOpen"):t("ppMake")}</button></p>${(()=>{const n=store.get("calmLog",[]).filter(c=>Date.now()-c.ts<7*864e5).length;return n?`<p class="note" style="margin-top:10px">${t("calmWeek").replace("{n}",n)}</p>`:""})()}</div>
   ${bodyCardHTML()}
@@ -767,6 +845,8 @@ function settingsSheet(){const pin=store.get("pin",null);
   openSheet(`<h2>${t("setH")}</h2><label>${t("lang")}</label><div class="row"><button class="chip" data-setlang="en" aria-pressed="${lang==="en"}">English</button><button class="chip" data-setlang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div>
   <label for="newPin">${pin?t("pinOn"):t("pinSet")}</label>${pin?`<button data-act="pinOff">${t("pinOff")}</button>`:`<div class="row"><input id="newPin" inputmode="numeric" maxlength="4" type="password" style="max-width:140px"><button data-act="pinSave">${t("pinSave")}</button></div>`}
   <label class="eyes" style="margin-top:18px"><input type="checkbox" data-learnsug ${store.get("learnSuggest",true)?"checked":""}> ${t("suggestSet")}</label><p class="note">${t("suggestSetP")}</p>
+  <h3 style="margin-top:20px">${t("bkH")}</h3><p class="note">${store.get("lastBackup",0)?esc(t("bkLast").replace("{d}",fmt(store.get("lastBackup",0)))):t("bkNever")}</p><button data-act="bkOpen">${t("bkBtn")}</button>
+  <h3 style="margin-top:20px">${t("instH")}</h3>${installHTML()}
   <p style="margin-top:18px"><button data-act="fb">${t("feedback")}</button></p>
   <p style="margin-top:20px"><button data-act="clear" style="color:var(--coral)">${t("clear")}</button></p><p class="note">${t("aboutP")}</p>
   <button class="primary" data-act="closeSheet">${t("close")}</button>`)}
@@ -861,6 +941,13 @@ document.addEventListener("click",ev=>{
   if(a==="unshare"){update(view.id,e=>{e.share="private";e.tomorrow=false});view.shareSel="private";return render()}
   if(a==="sendEntry"){const x=entries().find(e=>e.id===view.id);return sendText(x.text)}
   if(a==="sendStory"||a==="copyStory"){saveStoryFields();const txt=storyText();return a==="sendStory"?sendText(txt):navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast("—"))}
+  if(a==="bkOpen")return backupSheet();
+  if(a==="bkLater"){store.set("bkSnooze",Date.now()+7*864e5);return render()}
+  if(a==="instOff"){store.set("instOff",true);return render()}
+  if(a==="install"){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()});return}
+  if(a==="bkSave"){const b=ev.target.closest("button");b.disabled=true;saveBackup($("bkPass").value).then(ok=>{if(ok){toast(t("bkSaved"));closeSheet();render()}}).catch(()=>toast("—")).finally(()=>{b.disabled=false});return}
+  if(a==="bkRestore"){const f=$("bkFile").files[0];if(!f)return toast(t("bkPick"));
+    restoreBackup(f,$("bkPass2").value).then(()=>{toast(t("bkDone"));setTimeout(()=>location.reload(),900)}).catch(k=>toast(typeof k==="string"?t(k):t("bkBad")));return}
   if(a==="copy"){const x=entries().find(e=>e.id===view.id);navigator.clipboard.writeText(x.text).then(()=>toast(t("copied"))).catch(()=>toast("—"));return}
   if(a==="delete"){saveEntries(entries().filter(e=>e.id!==view.id));view=null;tab="journal";return render()}
   if(a==="saveStory"){saveStoryFields();return toast(t("saved"))}

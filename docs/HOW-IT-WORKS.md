@@ -30,6 +30,7 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 | `aura.savedCards`, `aura.learnSuggest` | Saved Learn cards; whether story-based suggestions are on |
 | `aura.lang`, `aura.pal`, `aura.vis`, `aura.eyes`, `aura.pin` | Language, theme, Just watch scene, eyes-closed mode, PIN |
 | `aura.welcomed`, `aura.fbDone`, `aura.fbNudgeOff` | Welcome screen and feedback prompts already seen |
+| `aura.lastBackup`, `aura.bkSnooze`, `aura.instOff` | When the last backup was saved; backup and install reminders snoozed |
 
 **Settings → Erase all my data** deletes every `aura.` key.
 
@@ -82,6 +83,17 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 ### Local-only mode
 - `const COMMUNITY=false;` at the top of the script turns off everything that would involve other people: the Wall tab, the "Anonymous wall" and "My circle" sharing options, support circles, hosted meetups and the waitlist buttons. Set it to `true` to bring the previews back.
 - **Sending to someone you trust:** a journal entry, or the listener view of My Story (tags, short version and, if chosen, the fuller version, never the private one), can be sent with the Web Share API (`navigator.share`). That opens the phone's own share menu, so the text goes through WhatsApp, Telegram, email or whatever the person picks. Aura has no server involved. Where the share menu isn't available, there's a copy button instead.
+
+### Installing and working offline
+- `manifest.webmanifest` gives the app its name, colours and icons, so Chrome on Android offers "Install app" and iPhones can add it to the home screen. Settings shows an Install button when the browser allows it, or the steps for iPhone.
+- `sw.js` is a service worker that saves the app's own files and fonts. The page itself is fetched from the network first, so testers always get the latest version, and falls back to the saved copy offline. It never touches journal data, the feedback form or the reflection Worker.
+
+### Keeping data safe
+Everything stays on the device, so there are three layers of protection, none of which uses a server:
+- **Persistent storage:** on start, Aura asks the browser (`navigator.storage.persist()`) not to clear its data when the phone runs low on space. Installed apps are usually granted this.
+- **Backups:** Settings → *Back up or restore* builds a JSON file of every `aura.` key except the PIN. With a passphrase, the data is encrypted with AES-GCM, using a key derived with PBKDF2 (SHA-256, 250,000 iterations, random salt). The file opens the phone's share menu (Google Drive, email, WhatsApp) or downloads.
+- **Restore:** choosing a backup file (and its passphrase, if locked) replaces the data on the device, keeps the current PIN, and reloads the app. A wrong passphrase or a file that isn't an Aura backup changes nothing.
+- **Reminder:** once someone has 3 entries and no backup, or a week has passed since the last backup with new entries since, a card on Today suggests saving one. "Later" hides it for 7 days.
 
 ### Feedback form
 - Built on **Netlify Forms**. A hidden static `<form name="feedback" data-netlify="true">` in `index.html` lets Netlify detect the form at deploy time. The in-app form posts URL-encoded data to `/` with `form-name=feedback`.
