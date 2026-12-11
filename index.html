@@ -352,7 +352,7 @@ hear:"What I'm hearing",angle:"Another way to look at it",yourPart:"Something to
 reflectOff:"Reflection isn't switched on in this test version yet.",reflectLimit:"You've reached today's reflection limit for the test. Try again tomorrow.",reflectErr:"Couldn't reflect right now. Try again in a bit.",
 share:"Share this entry?",private:"Keep private",wallOpt:"Anonymous wall",circle:"My circle (pilot)",trusted:"Someone I trust",
 want:"What would help?",want0:"Just read it",want1:"I'd like advice",want2:"Has anyone been through this?",
-tomorrow:"Share tomorrow morning instead",shareBtn:"Share",unshare:"Un-share",del:"Delete entry",
+editBtn:"Edit",editSave:"Save changes",editDone:"Entry updated",editedL:"edited {d}",editEmpty:"An entry can't be empty. To remove it, use Delete entry.",editReflNote:"Saving changes removes the old reflection, since it was about the earlier text.",tomorrow:"Share tomorrow morning instead",shareBtn:"Share",unshare:"Un-share",del:"Delete entry",
 names:"This entry mentions: {n}. Want to remove names before sharing?",copyText:"Copy entry to send",sendTo:"Send to someone",sendStory:"Send my story",copyStory:"Copy my story",sendStoryP:"Send this to a friend, a helpline counsellor or your therapist, so you don't have to explain it all again. Your private version is never included.",supPLocal:"Real people who can help, step by step. Start wherever feels okay.",copied:"Copied. Send it however feels safe.",
 shared:"Shared anonymously",scheduled:"Will share tomorrow morning",circleNote:"Your pilot circle will see this at the next meeting.",
 storyIntro:"Write your story once, then choose how much each person gets to read. No more starting from the beginning.",
@@ -452,7 +452,7 @@ hear:"मैं जो सुन रहा हूँ",angle:"इसे देख
 reflectOff:"इस टेस्ट वर्ज़न में यह सुविधा अभी चालू नहीं है।",reflectLimit:"टेस्ट के लिए आज की सीमा पूरी हो गई। कल फिर कोशिश करें।",reflectErr:"अभी नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें।",
 share:"यह एंट्री साझा करें?",private:"निजी रखें",wallOpt:"गुमनाम दीवार",circle:"मेरा सर्कल (पायलट)",trusted:"कोई भरोसेमंद",
 want:"किस चीज़ से मदद मिलेगी?",want0:"बस पढ़ लीजिए",want1:"मुझे सलाह चाहिए",want2:"क्या किसी के साथ ऐसा हुआ है?",
-tomorrow:"इसके बजाय कल सुबह साझा करें",shareBtn:"साझा करें",unshare:"साझा करना बंद करें",del:"एंट्री हटाएँ",
+editBtn:"बदलें",editSave:"बदलाव सहेजें",editDone:"एंट्री अपडेट हो गई",editedL:"{d} को बदला गया",editEmpty:"एंट्री खाली नहीं हो सकती। इसे हटाने के लिए \"एंट्री हटाएँ\" इस्तेमाल करें।",editReflNote:"बदलाव सहेजने पर पुराना विचार हट जाएगा, क्योंकि वह पिछले टेक्स्ट के बारे में था।",tomorrow:"इसके बजाय कल सुबह साझा करें",shareBtn:"साझा करें",unshare:"साझा करना बंद करें",del:"एंट्री हटाएँ",
 names:"इस एंट्री में ये नाम हैं: {n}। साझा करने से पहले हटाना चाहेंगे?",copyText:"भेजने के लिए कॉपी करें",sendTo:"किसी को भेजें",sendStory:"मेरी कहानी भेजें",copyStory:"मेरी कहानी कॉपी करें",sendStoryP:"इसे किसी दोस्त, हेल्पलाइन काउंसलर या अपने थेरेपिस्ट को भेजें, ताकि आपको सब कुछ फिर से न समझाना पड़े। आपका निजी हिस्सा कभी शामिल नहीं होता।",supPLocal:"असली लोग जो मदद कर सकते हैं, एक-एक कदम। जहाँ से ठीक लगे, वहाँ से शुरू करें।",copied:"कॉपी हो गया। जैसे सुरक्षित लगे, वैसे भेजें।",
 shared:"गुमनाम रूप से साझा किया",scheduled:"कल सुबह साझा होगा",circleNote:"आपका पायलट सर्कल इसे अगली मीटिंग में देखेगा।",
 storyIntro:"अपनी कहानी एक बार लिखें, फिर तय करें कि कौन कितना पढ़ सकता है। अब हर बार शुरू से बताने की ज़रूरत नहीं।",
@@ -720,8 +720,11 @@ function entryHTML(id){
   const names=findNames(x.text);const sh=x.share||"private";
   const r=x.reflection;
   return `<button class="ghost" data-act="back">← ${t("back")}</button>
-  <div class="card" style="margin-top:12px"><small class="muted">${fmt(x.ts)}${x.mood!=null?`<span class="mood">${t("moods")[x.mood]}</span>`:""}</small>
-  ${x.prompt?`<h2 style="margin-top:8px">${esc(x.prompt)}</h2>`:""}<p class="post" style="white-space:pre-wrap">${esc(x.text)}</p></div>
+  <div class="card" style="margin-top:12px"><small class="muted">${fmt(x.ts)}${x.edited?` · ${esc(t("editedL").replace("{d}",fmt(x.edited)))}`:""}${x.mood!=null?`<span class="mood">${t("moods")[x.mood]}</span>`:""}</small>
+  ${x.prompt?`<h2 style="margin-top:8px">${esc(x.prompt)}</h2>`:""}
+  ${view.editing?`<textarea id="editTxt" style="margin-top:8px;min-height:180px">${esc(x.text)}</textarea>${x.reflection?`<p class="note">${t("editReflNote")}</p>`:""}
+   <div class="row" style="margin-top:10px"><button class="primary" data-act="editSave">${t("editSave")}</button><button data-act="editCancel">${t("cancel")}</button></div>`
+  :`<p class="post" style="white-space:pre-wrap">${esc(x.text)}</p><button class="ghost" data-act="edit">${t("editBtn")}</button>`}</div>
   ${(()=>{const sg=x.suggest&&CARDS.find(c=>c.id===x.suggest);return sg?`<div class="card" style="border-color:var(--teal)"><p class="note" style="margin:0 0 4px">${t("suggestH")}</p><strong>${esc(sg[lang].t)}</strong>
    <div class="row" style="margin-top:8px"><button class="primary" data-suggopen="${sg.id}">${t("read")}</button><button class="ghost" data-act="suggOff">${t("suggestOff")}</button></div></div>`:""})()}
   ${REFLECT_URL?`<div class="card reflect" id="refl">
@@ -1043,6 +1046,11 @@ document.addEventListener("click",ev=>{
   if(a==="mic"){return micOn?stopMic():startMic()}
   if(a==="listen"){return speakRefl()}
   if(a==="back"){stopMic();if(tts)try{tts.stop()}catch(e){}const wasEntry=view&&view.type==="entry";view=null;if(wasEntry)tab="journal";return render()}
+  if(a==="edit"){view.editing=true;render();const ta=$("editTxt");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}return}
+  if(a==="editCancel"){view.editing=false;return render()}
+  if(a==="editSave"){const text=$("editTxt").value.trim();if(!text)return toast(t("editEmpty"));
+    update(view.id,e=>{if(e.text===text)return;e.text=text;e.edited=Date.now();delete e.reflection;const sg=suggestFor(text,e.mood);if(sg)e.suggest=sg.id;else delete e.suggest});
+    view.editing=false;render();toast(t("editDone"));if(CRISIS.test(text))gentleSheet();return}
   if(a==="save"){stopMic();const text=$("txt").value.trim();if(!text)return $("txt").focus();
     const tm=store.get("todayMood",null);
     const src=view||{prompt:todayPromptText(),mood:tm&&tm.d===new Date().toDateString()?tm.i:null,voice:comp.voice};
