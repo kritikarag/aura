@@ -13,12 +13,12 @@
 <meta name="apple-mobile-web-app-title" content="Aura">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, quiet, unhurried — a private notebook, not a feed
    IDEA: a pocket journal with a soft light around it (the aura)
    PICTURE: a breathing glow on Today; the working app itself everywhere else
-   COLOUR and TYPE: warm paper white, deep ink-teal, one coral accent; Literata titles, Mukta body (Latin + Devanagari)
+   COLOUR and TYPE: warm paper white, deep ink-teal, one coral accent; Literata titles, Figtree body for English, Mukta for Devanagari (the browser picks per letter)
    LAYOUT: one phone-width column, top bar with Help, bottom tab bar */
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f5f1,#10181d);--card:light-dark(#ffffff,#18232a);--ink:light-dark(#1d2f3a,#e7eef0);
@@ -34,11 +34,11 @@
  --teal:light-dark(#3d6c8c,#9cc7e0);--teal-bg:light-dark(#dde9f2,#1b3242);--glow1:light-dark(#9cc3dc,#2f5d7a);--glow2:light-dark(#c3b8ec,#4b4290);--glow3:light-dark(#a9dccd,#2d6457);color:var(--ink)}
 .calm .top{justify-content:space-between;align-items:center}
 .protobar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:6px 16px;font-size:13px;background:var(--teal-bg);color:var(--teal)}
-.protobar select,.scene select{font:500 14px Mukta,sans-serif;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 8px}
+.protobar select,.scene select{font:500 14px Figtree,Mukta,sans-serif;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:2px 8px}
 #wcv{width:100%;height:min(46vh,380px);display:block;border-radius:20px}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,Mukta,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Literata,Mukta,serif;font-weight:600;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
 h1{font-size:30px}h2{font-size:23px}h3{font-size:18px}
 p{margin:.3em 0 .8em}
@@ -49,10 +49,13 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-i
 .hbtns{display:flex;gap:8px}
 main{flex:1;padding:18px 16px 110px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:480px}
-nav button{background:none;border:0;color:var(--soft);font:500 12px Mukta,sans-serif;padding:12px 2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:56px;cursor:pointer}
+nav div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:480px}
+nav button{background:none;border:0;color:var(--soft);font:500 12px Figtree,Mukta,sans-serif;padding:12px 2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:56px;cursor:pointer}
+.plist{border-top:1px solid var(--line);margin-top:6px}
+.plist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:13px 4px;min-height:0;font-size:16px;font-weight:500;line-height:1.35;color:var(--ink)}
+.plist button[aria-pressed=true]{color:var(--teal);font-weight:600;box-shadow:inset 3px 0 0 var(--teal);padding-left:14px}
 nav button[aria-current=true]{color:var(--teal);font-weight:700;box-shadow:inset 0 3px 0 var(--teal)}
-button,.btn{font:600 16px Mukta,sans-serif;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button,.btn{font:600 16px Figtree,Mukta,sans-serif;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .primary{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0f1a1d)}
 .help{background:var(--coral);border-color:var(--coral);color:#fff;padding:6px 14px}
 .ghost{background:none}
@@ -62,9 +65,9 @@ button:disabled{opacity:.5;cursor:default}
 .muted{color:var(--soft);font-size:15px}
 .note{color:var(--soft);font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{font:500 15px Mukta,sans-serif;border-radius:999px;padding:6px 14px;min-height:40px}
+.chip{font:500 15px Figtree,Mukta,sans-serif;border-radius:999px;padding:6px 14px;min-height:40px}
 .chip[aria-pressed=true]{background:var(--teal-bg);border-color:var(--teal);color:var(--teal)}
-textarea,input{width:100%;font:17px/1.5 Mukta,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea,input{width:100%;font:17px/1.5 Figtree,Mukta,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 textarea{min-height:180px;resize:vertical}
 label{font-weight:600;display:block;margin:14px 0 6px}
 .glow{position:relative;height:190px;display:grid;place-items:center;margin:4px 0 14px}
@@ -78,12 +81,12 @@ label{font-weight:600;display:block;margin:14px 0 6px}
 .entry small{color:var(--soft);display:block}
 .mood{display:inline-block;font-size:13px;border-radius:999px;padding:1px 10px;background:var(--teal-bg);color:var(--teal);margin-left:6px}
 .reflect{background:var(--teal-bg);border-color:transparent}
-.reflect h3{font-size:15px;font-family:Mukta,sans-serif;font-weight:700;margin:.8em 0 .2em;color:var(--teal)}
+.reflect h3{font-size:15px;font-family:Figtree,Mukta,sans-serif;font-weight:700;margin:.8em 0 .2em;color:var(--teal)}
 .warn{background:var(--coral-bg);border-color:transparent}
 .sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
 .sheet>div{background:var(--bg);width:100%;max-width:480px;max-height:90dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
-.big{font-size:26px;font-weight:700;color:var(--coral);font-family:Mukta,sans-serif}
+.big{font-size:26px;font-weight:700;color:var(--coral);font-family:Figtree,Mukta,sans-serif}
 .lock{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .lock.open{display:flex}
 .lock input{max-width:200px;text-align:center;font-size:26px;letter-spacing:.4em}
@@ -232,7 +235,7 @@ const ARTICLE={id:"writing",t:"Why writing about pain can help",time:"5 min",
  ["p","Write for 15 minutes about something that still weighs on you. Write about what happened, how it felt, and what it means to you now. You never have to share it."]],
  src:["Pennebaker & Beall (1986), Journal of Abnormal Psychology","Lieberman et al. (2007), Psychological Science"]};
 const ARTICLE_FIG=`<svg viewBox="0 0 340 120" role="img" aria-label="Feelings become words, words become a story, the story gains meaning" style="width:100%;height:auto">
-<g font-family="Mukta,sans-serif" font-size="13" text-anchor="middle">
+<g font-family="Figtree,Mukta,sans-serif" font-size="13" text-anchor="middle">
 <rect x="4" y="34" width="92" height="52" rx="12" fill="var(--teal-bg)"/><text x="50" y="58" fill="var(--teal)" font-weight="600">Jumbled</text><text x="50" y="74" fill="var(--teal)">feelings</text>
 <rect x="124" y="34" width="92" height="52" rx="12" fill="var(--teal-bg)"/><text x="170" y="58" fill="var(--teal)" font-weight="600">Words</text><text x="170" y="74" fill="var(--teal)">and a story</text>
 <rect x="244" y="34" width="92" height="52" rx="12" fill="var(--coral-bg)"/><text x="290" y="58" fill="var(--coral)" font-weight="600">Meaning</text><text x="290" y="74" fill="var(--coral)">and distance</text>
@@ -585,7 +588,7 @@ function shareLabel(x){return x.share==="wall"?(x.tomorrow&&Date.now()<x.shareAt
 function newEntryHTML(){
   return `<button class="ghost" data-act="back">← ${t("back")}</button><h1 style="margin-top:12px">${t("newEntry")}</h1>
   <p class="muted">${t("pickPrompt")}</p>
-  <div class="row">${[t("freeWrite"),...PROMPTS[lang]].map((p,i)=>`<button class="chip" data-prompt-pick="${i}" aria-pressed="${(view.prompt||"")===(i?p:"")}">${esc(p)}</button>`).join("")}</div>
+  <div class="plist">${[t("freeWrite"),...PROMPTS[lang]].map((p,i)=>`<button class="chip" data-prompt-pick="${i}" aria-pressed="${(view.prompt||"")===(i?p:"")}">${esc(p)}</button>`).join("")}</div>
   ${view.prompt?`<h2 style="margin-top:16px">${esc(view.prompt)}</h2>`:""}
   <div style="margin-top:14px">${composerHTML(view.draft)}</div>
   <label>${t("howFeel")}</label><div class="row">${t("moods").map((m,i)=>`<button class="chip" data-emood="${i}" aria-pressed="${view.mood===i}">${m}</button>`).join("")}</div>
@@ -721,7 +724,7 @@ function wallHTML(){
   <p class="note">${t("sample")} ${t("protoWall")}</p>`;
 }
 function favs(){return store.get("favs",["breathe","ground","watch"])}
-function calmToolsHTML(){const on=store.get("eyes",false);return `<p class="note" style="margin:0 0 6px">${t("goTo")}</p><div class="calmtools">${favs().map(k=>`<button data-calm="${k}">${esc(EX[k][lang].n)}</button>`).join("")}</div>
+function calmToolsHTML(){const on=store.get("eyes",false);return `<p class="note" style="margin:0 0 6px">${t("goTo")}</p><div class="calmtools">${favs().map(k=>`<button data-calm="${k}">${/\s/.test(EX[k][lang].n)?esc(EX[k][lang].n):`<span style="white-space:nowrap">${esc(EX[k][lang].n)}</span>`}</button>`).join("")}</div>
   <p style="margin:8px 0 0"><button class="ghost" data-act="exLib" style="padding-left:0">${t("moreEx")} →</button></p>
   <label class="eyes"><input type="checkbox" data-eyes ${on?"checked":""}> ${t("eyesL")}</label>${on?`<p class="note">${t("eyesWarn")}</p>`:""}`}
 let actx=null;
@@ -818,7 +821,7 @@ function runSteps(B,steps,scene){let i=0;
     eyesCtl(B);if(scene)startScene(scene);if(voiceOn()&&!say(txt))tone(392,392,1.2);i++;calmTimer=setTimeout(go,sec*1000*(voiceOn()?1.3:1))};
   stepNext=go;go()}
 let stepNext=null;
-function fbSheet(){const opt=(arr,name)=>`<select name="${name}" style="width:100%;font:16px Mukta,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px"><option value="">${t("fbNone")}</option>${arr.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
+function fbSheet(){const opt=(arr,name)=>`<select name="${name}" style="width:100%;font:16px Figtree,Mukta,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px"><option value="">${t("fbNone")}</option>${arr.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
   openSheet(`<h2>${t("fbH")}</h2><p class="muted">${t("fbIntro")}</p><form id="fbForm">
   <label>${t("fbRate")}</label><div class="row">${[1,2,3,4,5].map(n=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line)"><input type="radio" name="rating" value="${n}" style="width:auto"> ${n}</label>`).join("")}</div>
   <label for="fbH1">${t("fbHelped")}</label><textarea id="fbH1" name="helped" style="min-height:80px"></textarea>
