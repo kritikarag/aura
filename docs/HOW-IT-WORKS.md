@@ -25,8 +25,8 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 | `aura.body` | Body check-in chips, by day |
 | `aura.todayMood` | Today's mood check-in |
 | `aura.favs` | Starred calm exercises (the "go-to" list) |
-| `aura.replies`, `aura.felt`, `aura.asks`, `aura.groups` | Wall activity (preview only, stays on the device) |
-| `aura.waitlist`, `aura.circleTheme`, `aura.city` | Support waitlist choices (preview only) |
+| `aura.replies`, `aura.felt`, `aura.asks`, `aura.groups` | Wall activity (community mode only) |
+| `aura.waitlist`, `aura.circleTheme`, `aura.city` | Support waitlist choices (community mode only) |
 | `aura.savedCards`, `aura.learnSuggest` | Saved Learn cards; whether story-based suggestions are on |
 | `aura.lang`, `aura.pal`, `aura.vis`, `aura.eyes`, `aura.pin` | Language, theme, Just watch scene, eyes-closed mode, PIN |
 | `aura.welcomed`, `aura.fbDone`, `aura.fbNudgeOff` | Welcome screen and feedback prompts already seen |
@@ -79,9 +79,9 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 - Each card carries its source, a strength-of-evidence label and a journal prompt.
 - **Suggestions:** each card has a keyword pattern. After an entry is saved, the first matching card is suggested. This is skipped if the entry contains crisis language or the mood is "Heavy", and it can be turned off in Settings. Matching happens entirely on the device.
 
-### Wall and Support (previews)
-- These screens show how sharing, replies, "ask to talk" (both people must agree), same-theme groups, support circles, hosted meetups and the therapy ladder will work.
-- **In this test version, everything on them stays on the tester's own device.** There's no shared backend yet, so testers can't see each other.
+### Local-only mode
+- `const COMMUNITY=false;` at the top of the script turns off everything that would involve other people: the Wall tab, the "Anonymous wall" and "My circle" sharing options, support circles, hosted meetups and the waitlist buttons. Set it to `true` to bring the previews back.
+- **Sending to someone you trust:** a journal entry, or the listener view of My Story (tags, short version and, if chosen, the fuller version, never the private one), can be sent with the Web Share API (`navigator.share`). That opens the phone's own share menu, so the text goes through WhatsApp, Telegram, email or whatever the person picks. Aura has no server involved. Where the share menu isn't available, there's a copy button instead.
 
 ### Feedback form
 - Built on **Netlify Forms**. A hidden static `<form name="feedback" data-netlify="true">` in `index.html` lets Netlify detect the form at deploy time. The in-app form posts URL-encoded data to `/` with `form-name=feedback`.

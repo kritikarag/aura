@@ -30,10 +30,9 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 <td align="center"><img src="docs/screenshots/14-pause-plan.png" width="200"><br><sub>Pause plan</sub></td>
 <td align="center"><img src="docs/screenshots/03-body-checkin.png" width="200"><br><sub>Body check-in</sub></td>
 <td align="center"><img src="docs/screenshots/07-learn.png" width="200"><br><sub>Learn</sub></td>
-<td align="center"><img src="docs/screenshots/08-wall.png" width="200"><br><sub>The Wall (preview)</sub></td>
+<td align="center"><img src="docs/screenshots/09-support.png" width="200"><br><sub>Support</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/09-support.png" width="200"><br><sub>Support (preview)</sub></td>
 <td align="center"><img src="docs/screenshots/15-hindi.png" width="200"><br><sub>Hindi</sub></td>
 <td align="center"><img src="docs/screenshots/16-feedback.png" width="200"><br><sub>Feedback form</sub></td>
 <td align="center"><img src="docs/screenshots/01-welcome.png" width="200"><br><sub>Welcome screen</sub></td>
@@ -45,13 +44,13 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 ## Features
 
 - **Journal:** write, or tap the mic and talk. Guided prompts, a daily mood check-in, and a look back at older entries.
-- **My Story:** write your history once in three layers (short, fuller, private), and choose which one a listener sees.
+- **My Story:** write your history once in three layers (short, fuller, private), choose which one a listener sees, and send it to someone you trust through your phone's share menu.
 - **Calm now:** 13 short exercises in four groups (breathing, body and senses, imagery, thinking). Star the ones that help to make them your go-to, and use eyes-closed mode for voice or soft-tone guidance.
 - **Pause plan:** a personal plan for when anger rises, one tap away.
 - **Body check-in:** optional daily symptom chips, recurring patterns, a "worth showing a doctor" card based on fixed rules, and an editable doctor summary. It never gives medicine advice and has no weight targets.
 - **Learn:** short cards, an article and book picks based on research and researchers' books, each with its source and strength of evidence. Aura can suggest a card based on what you write, matched on the device.
-- **The Wall (preview):** anonymous sharing, kind replies, "ask to talk" (both people must agree), and same-theme groups.
-- **Support (preview):** waitlists for support circles, hosted in-person gatherings and a step-by-step therapy ladder.
+- **Sharing, on your terms:** every entry is private unless you send it to someone you trust, through WhatsApp, Telegram, email or any app on your phone. Aura itself never sends anything.
+- **Support:** a step-by-step guide to trained help, from peer listeners to one-to-one counselling, plus free helplines.
 - **Safety:** Help now on every screen, a gentle on-device check that offers help if an entry suggests danger, a PIN screen, and helplines throughout.
 - **Feedback:** an in-app form for testers.
 - **AI reflection (off in this test round):** an opt-in reflection on a single entry that mirrors without simply agreeing, gently names the writer's own part, and never diagnoses or labels anyone.
@@ -89,7 +88,7 @@ See [`SETUP.md`](SETUP.md) for full instructions.
 ## Known limitations
 
 - AI reflection is switched off in the current test round.
-- The Wall, circles and meetups are previews. There's no shared backend yet, so testers can't see each other.
+- This version is local-only. Community features (the Wall, support circles and hosted meetups) are built but switched off with `COMMUNITY=false` until there's a backend and trained moderators.
 - The PIN is a privacy screen, not encryption.
 - The Learn content and the doctor-alert thresholds still need review by a clinician.
 - The welcome screen and the long-form article are English-only.

@@ -164,6 +164,7 @@ label{font-weight:600;display:block;margin:14px 0 6px}
 {
 /* ===== Set these two after deploying ===== */
 const REFLECT_URL="";   // your Cloudflare Worker URL, e.g. "https://aura-reflect.yourname.workers.dev"
+const COMMUNITY=false;  // Wall, circles and meetups. Off for now: this version is local-only, nothing reaches other people.
 /* ========================================== */
 const CARDS=[
 {id:"attach",topic:"attach",strong:true,match:/clingy|cling|pull away|push (them|people) away|abandon|left me|leave me|attach|छोड़ दे|छोड़ देगा|छोड़ देगी/i,
@@ -320,7 +321,7 @@ reflectOff:"Reflection isn't switched on in this test version yet.",reflectLimit
 share:"Share this entry?",private:"Keep private",wallOpt:"Anonymous wall",circle:"My circle (pilot)",trusted:"Someone I trust",
 want:"What would help?",want0:"Just read it",want1:"I'd like advice",want2:"Has anyone been through this?",
 tomorrow:"Share tomorrow morning instead",shareBtn:"Share",unshare:"Un-share",del:"Delete entry",
-names:"This entry mentions: {n}. Want to remove names before sharing?",copyText:"Copy entry to send",copied:"Copied. Send it however feels safe.",
+names:"This entry mentions: {n}. Want to remove names before sharing?",copyText:"Copy entry to send",sendTo:"Send to someone",sendStory:"Send my story",copyStory:"Copy my story",sendStoryP:"Send this to a friend, a helpline counsellor or your therapist, so you don't have to explain it all again. Your private version is never included.",supPLocal:"Real people who can help, step by step. Start wherever feels okay.",copied:"Copied. Send it however feels safe.",
 shared:"Shared anonymously",scheduled:"Will share tomorrow morning",circleNote:"Your pilot circle will see this at the next meeting.",
 storyIntro:"Write your story once, then choose how much each person gets to read. No more starting from the beginning.",
 short:"Short version",shortH:"A few lines anyone helping you can read first.",fuller:"Fuller version",fullerH:"The chapters you're okay with a listener knowing.",
@@ -399,7 +400,7 @@ reflectOff:"इस टेस्ट वर्ज़न में यह सुव
 share:"यह एंट्री साझा करें?",private:"निजी रखें",wallOpt:"गुमनाम दीवार",circle:"मेरा सर्कल (पायलट)",trusted:"कोई भरोसेमंद",
 want:"किस चीज़ से मदद मिलेगी?",want0:"बस पढ़ लीजिए",want1:"मुझे सलाह चाहिए",want2:"क्या किसी के साथ ऐसा हुआ है?",
 tomorrow:"इसके बजाय कल सुबह साझा करें",shareBtn:"साझा करें",unshare:"साझा करना बंद करें",del:"एंट्री हटाएँ",
-names:"इस एंट्री में ये नाम हैं: {n}। साझा करने से पहले हटाना चाहेंगे?",copyText:"भेजने के लिए कॉपी करें",copied:"कॉपी हो गया। जैसे सुरक्षित लगे, वैसे भेजें।",
+names:"इस एंट्री में ये नाम हैं: {n}। साझा करने से पहले हटाना चाहेंगे?",copyText:"भेजने के लिए कॉपी करें",sendTo:"किसी को भेजें",sendStory:"मेरी कहानी भेजें",copyStory:"मेरी कहानी कॉपी करें",sendStoryP:"इसे किसी दोस्त, हेल्पलाइन काउंसलर या अपने थेरेपिस्ट को भेजें, ताकि आपको सब कुछ फिर से न समझाना पड़े। आपका निजी हिस्सा कभी शामिल नहीं होता।",supPLocal:"असली लोग जो मदद कर सकते हैं, एक-एक कदम। जहाँ से ठीक लगे, वहाँ से शुरू करें।",copied:"कॉपी हो गया। जैसे सुरक्षित लगे, वैसे भेजें।",
 shared:"गुमनाम रूप से साझा किया",scheduled:"कल सुबह साझा होगा",circleNote:"आपका पायलट सर्कल इसे अगली मीटिंग में देखेगा।",
 storyIntro:"अपनी कहानी एक बार लिखें, फिर तय करें कि कौन कितना पढ़ सकता है। अब हर बार शुरू से बताने की ज़रूरत नहीं।",
 short:"छोटा रूप",shortH:"कुछ पंक्तियाँ, जो आपकी मदद करने वाला पहले पढ़ सके।",fuller:"विस्तृत रूप",fullerH:"वे हिस्से जो आप किसी सुनने वाले को बताने में सहज हैं।",
@@ -455,9 +456,9 @@ function chrome(){
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
   $("langBtn").textContent=lang==="en"?"हिं":"EN";
-  $("tabs").innerHTML=["today","journal","story","learn","wall","support"].map(k=>`<button data-tab="${k}" aria-current="${tab===k&&!view}">${t(k)}</button>`).join("");
+  $("tabs").innerHTML=["today","journal","story","learn","wall","support"].filter(k=>COMMUNITY||k!=="wall").map(k=>`<button data-tab="${k}" aria-current="${tab===k&&!view}">${t(k)}</button>`).join("");
 }
-function render(){chrome();const m=$("main");
+function render(){if(!COMMUNITY&&tab==="wall")tab="today";chrome();const m=$("main");
   if(view&&view.type==="new")m.innerHTML=newEntryHTML();
   else if(view&&view.type==="entry")m.innerHTML=entryHTML(view.id);
   else m.innerHTML={today:todayHTML,journal:journalHTML,story:storyHTML,wall:wallHTML,support:supportHTML,learn:learnHTML}[tab]();
@@ -536,7 +537,7 @@ function entryHTML(id){
    <p class="note" style="margin-top:10px">${t("reflectNote")}</p>
   </div>`:""}
   <div class="card"><h3>${t("share")}</h3>
-   <div class="row">${[["private",t("private")],["wall",t("wallOpt")],["circle",t("circle")],["trusted",t("trusted")]].map(([k,l])=>`<button class="chip" data-share="${k}" aria-pressed="${(view.shareSel||sh)===k}">${l}</button>`).join("")}</div>
+   <div class="row">${[["private",t("private")],["wall",t("wallOpt")],["circle",t("circle")],["trusted",t("trusted")]].filter(([k])=>COMMUNITY||k==="private"||k==="trusted").map(([k,l])=>`<button class="chip" data-share="${k}" aria-pressed="${(view.shareSel||sh)===k}">${l}</button>`).join("")}</div>
    ${shareOptsHTML(x,names)}
   </div>
   <button class="ghost" data-act="delete" style="color:var(--coral)">${t("del")}</button>`;
@@ -545,7 +546,7 @@ function shareOptsHTML(x,names){
   const sel=view.shareSel||x.share||"private";
   if(sel==="private")return x.share&&x.share!=="private"?`<p style="margin-top:12px"><button data-act="unshare">${t("unshare")}</button></p>`:"";
   const nameWarn=names.length&&sel!=="trusted"?`<div class="card warn" style="margin-top:12px">${esc(t("names").replace("{n}",names.join(", ")))}</div>`:"";
-  if(sel==="trusted")return `<p class="muted" style="margin-top:12px">${t("trustP")}</p><button data-act="copy">${t("copyText")}</button>`;
+  if(sel==="trusted")return `<p class="muted" style="margin-top:12px">${t("trustP")}</p><div class="row">${navigator.share?`<button class="primary" data-act="sendEntry">${t("sendTo")}</button>`:""}<button data-act="copy">${t("copyText")}</button></div>`;
   const want=view.want??x.want??0;
   const isShared=x.share===sel;
   return `${nameWarn}<label>${t("want")}</label><div class="row">${[0,1,2].map(i=>`<button class="chip" data-want="${i}" aria-pressed="${want===i}">${t("want"+i)}</button>`).join("")}</div>
@@ -568,7 +569,8 @@ function storyHTML(){
   <p style="margin-top:14px"><button class="primary" data-act="saveStory">${t("saveStory")}</button></p></div>
   <div class="card"><h3>${t("preview")}</h3><div class="row">${[["s",t("layerS")],["f",t("layerF")]].map(([k,l])=>`<button class="chip" data-layer="${k}" aria-pressed="${layer===k}">${l}</button>`).join("")}</div>
   <div class="card" style="margin:12px 0 0;background:var(--bg)"><div class="row">${s.tags.map(i=>`<span class="mood" style="margin:0">${esc(tagList[i])}</span>`).join("")}</div>
-  <p class="layer">${esc(s.short)||"<span class='muted'>—</span>"}</p>${layer==="f"&&s.fuller?`<hr style="border:0;border-top:1px solid var(--line)"><p class="layer">${esc(s.fuller)}</p>`:""}</div></div>`;
+  <p class="layer">${esc(s.short)||"<span class='muted'>—</span>"}</p>${layer==="f"&&s.fuller?`<hr style="border:0;border-top:1px solid var(--line)"><p class="layer">${esc(s.fuller)}</p>`:""}</div>
+  ${s.short?`<p class="note" style="margin-top:12px">${t("sendStoryP")}</p><div class="row">${navigator.share?`<button class="primary" data-act="sendStory">${t("sendStory")}</button>`:""}<button data-act="copyStory">${t("copyStory")}</button></div>`:""}</div>`;
 }
 let learnTopic=null,openCard=null,openArt=false;
 function cardHTML(c,full){const x=c[lang],saved=store.get("savedCards",{})[c.id];
@@ -594,14 +596,14 @@ function learnHTML(){
 function suggestFor(text,mood){if(!store.get("learnSuggest",true)||CRISIS.test(text)||mood===0)return null;return CARDS.find(c=>c.match.test(text))||null}
 function supportHTML(){const wl=store.get("waitlist",{}),th=store.get("circleTheme",null),city=store.get("city","");
   const wbtn=k=>wl[k]?`<button class="chip" disabled>${t("onList")}</button>`:`<button class="primary" data-wait="${k}">${t("waitlist")}</button>`;
-  return `<h1>${t("supH")}</h1><p class="muted">${t("supP")}</p>
-  <div class="card"><h2>${t("circH")}</h2><p>${t("circP")}</p><p class="muted">${t("screenP")}</p><label style="margin-top:4px">${t("pickTheme")}</label>
+  return `<h1>${t("supH")}</h1><p class="muted">${t(COMMUNITY?"supP":"supPLocal")}</p>
+  ${COMMUNITY?`<div class="card"><h2>${t("circH")}</h2><p>${t("circP")}</p><p class="muted">${t("screenP")}</p><label style="margin-top:4px">${t("pickTheme")}</label>
    <div class="row">${t("themes").map((x,i)=>`<button class="chip" data-theme="${i}" aria-pressed="${th===i}">${esc(x)}</button>`).join("")}</div>
    <p style="margin-top:14px">${th===null?`<button class="primary" disabled>${t("waitlist")}</button>`:wbtn("circle"+th)}</p></div>
   <div class="card"><h2>${t("meetH")}</h2><p>${t("meetP")}</p><ul style="padding-left:20px;margin:0 0 12px">${t("meetRules").map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
-   ${city?`<p class="muted">${esc(t("cityOn").replace("{c}",city))}</p>`:`<div class="row"><input id="cityIn" placeholder="${t("cityPh")}" style="flex:1;min-width:140px"><button class="primary" data-act="city">${t("notifyCity")}</button></div>`}</div>
+   ${city?`<p class="muted">${esc(t("cityOn").replace("{c}",city))}</p>`:`<div class="row"><input id="cityIn" placeholder="${t("cityPh")}" style="flex:1;min-width:140px"><button class="primary" data-act="city">${t("notifyCity")}</button></div>`}</div>`:""}
   <div class="card"><h2>${t("proH")}</h2><p>${t("proP")}</p>
-   ${t("steps").map((st,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div class="row" style="justify-content:space-between"><strong>${i+1}. ${esc(st[0])}</strong><span class="mood" style="margin:0">${esc(st[2])}</span></div><p class="muted" style="margin:4px 0 8px">${esc(st[1])}</p>${wbtn("pro"+i)}</div>`).join("")}</div>
+   ${t("steps").map((st,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div class="row" style="justify-content:space-between"><strong>${i+1}. ${esc(st[0])}</strong><span class="mood" style="margin:0">${esc(st[2])}</span></div><p class="muted" style="margin:4px 0 8px">${esc(st[1])}</p>${COMMUNITY?wbtn("pro"+i):""}</div>`).join("")}</div>
   <div class="card warn"><p style="margin:0">${t("freeNow")}</p></div>`}
 function ppForm(){const p=store.get("pp",null)||{trig:"",signs:"",dos:[0,1],say:t("ppSayDef"),back:""};
   openSheet(`<h2>${t("ppH")}</h2><p class="muted">${t("ppIntro")}</p>
@@ -857,6 +859,8 @@ document.addEventListener("click",ev=>{
     update(view.id,e=>{e.share=sel;e.want=view.want??e.want??0;e.tomorrow=sel==="wall"&&tm;const n=new Date();n.setDate(n.getDate()+1);n.setHours(9,0,0,0);e.shareAt=n.getTime()});
     view.shareSel=null;render();return toast(sel==="wall"?(tm?t("scheduled"):t("shared")):t("circleNote"))}
   if(a==="unshare"){update(view.id,e=>{e.share="private";e.tomorrow=false});view.shareSel="private";return render()}
+  if(a==="sendEntry"){const x=entries().find(e=>e.id===view.id);return sendText(x.text)}
+  if(a==="sendStory"||a==="copyStory"){saveStoryFields();const txt=storyText();return a==="sendStory"?sendText(txt):navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast("—"))}
   if(a==="copy"){const x=entries().find(e=>e.id===view.id);navigator.clipboard.writeText(x.text).then(()=>toast(t("copied"))).catch(()=>toast("—"));return}
   if(a==="delete"){saveEntries(entries().filter(e=>e.id!==view.id));view=null;tab="journal";return render()}
   if(a==="saveStory"){saveStoryFields();return toast(t("saved"))}
@@ -891,6 +895,9 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{if(ev.target.matches("[data-learnsug]")){store.set("learnSuggest",ev.target.checked);return}if(ev.target.matches("[data-eyes]")){store.set("eyes",ev.target.checked);if($("sheet").classList.contains("open"))crisisSheet();else render()}});
 $("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeSheet()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("calm").classList.contains("open"))closeCalm();else closeSheet()}});
+function storyText(){const s=store.get("story",{short:"",fuller:"",priv:"",tags:[]}),layer=view&&view.layer||store.get("layer","s");
+  const tags=s.tags.map(i=>TAGS[lang][i]).join(", ");return [tags,s.short,layer==="f"?s.fuller:""].filter(Boolean).join("\n\n")}
+function sendText(text){navigator.share({text}).catch(()=>{})}
 function saveStoryFields(){const s=store.get("story",{short:"",fuller:"",priv:"",tags:[]});
   if($("sShort")){s.short=$("sShort").value;s.fuller=$("sFull").value;s.priv=$("sPriv").value}store.set("story",s);return s}
 $("pinIn").addEventListener("input",ev=>{const v=ev.target.value;if(v.length===4){if(v===store.get("pin",null)){$("lock").classList.remove("open");ev.target.value=""}else{$("pinMsg").textContent=t("pinWrong");ev.target.value=""}}});
