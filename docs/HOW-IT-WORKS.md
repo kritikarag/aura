@@ -31,6 +31,7 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 | `aura.lang`, `aura.pal`, `aura.vis`, `aura.eyes`, `aura.pin` | Language, theme, Just watch scene, eyes-closed mode, PIN |
 | `aura.welcomed`, `aura.fbDone`, `aura.fbNudgeOff` | Welcome screen and feedback prompts already seen |
 | `aura.lastBackup`, `aura.bkSnooze`, `aura.instOff` | When the last backup was saved; backup and install reminders snoozed |
+| `aura.syncBase`, `aura.syncPull`, `aura.syncAt` | Sync bookkeeping: what this phone and the cloud last agreed on, and when |
 
 **Settings → Erase all my data** deletes every `aura.` key.
 
@@ -94,6 +95,14 @@ Everything stays on the device, so there are three layers of protection, none of
 - **Backups:** Settings → *Back up or restore* builds a JSON file of every `aura.` key except the PIN. With a passphrase, the data is encrypted with AES-GCM, using a key derived with PBKDF2 (SHA-256, 250,000 iterations, random salt). The file opens the phone's share menu (Google Drive, email, WhatsApp) or downloads.
 - **Restore:** choosing a backup file (and its passphrase, if locked) replaces the data on the device, keeps the current PIN, and reloads the app. A wrong passphrase or a file that isn't an Aura backup changes nothing.
 - **Reminder:** once someone has 3 entries and no backup, or a week has passed since the last backup with new entries since, a card on Today suggests saving one. "Later" hides it for 7 days.
+
+### Optional sign-in and sync
+- **Sign-in:** Supabase Auth, with a 6-digit email code (it works inside the installed app) or, optionally, Google.
+- **Encryption on the phone:** the first time someone signs in, they create a *sync passphrase*. Aura turns it into an AES-GCM key with PBKDF2 (SHA-256, 600,000 iterations, a random salt stored in `vaults`). The key is created as non-extractable and kept in IndexedDB, so that phone never asks again. A small encrypted check value lets a new device tell whether a typed passphrase is right.
+- **What's stored:** each journal entry is its own row (`entry:<id>`), and every other setting is a row (`k:<name>`). Each row is encrypted separately, with its label bound in as extra authenticated data, so rows can't be swapped. The server sees only labels, ciphertext and timestamps. The PIN and device-only settings never sync.
+- **Merging:** a three-way sync compares this phone, the cloud, and the last version both agreed on (`aura.syncBase`). A side that changed wins over one that didn't. Deletions are uploaded as markers, so they spread to other devices. If both sides edited the same item, this phone's version is kept, and an entry deleted on one phone but edited on another is kept rather than lost. Sync runs on opening the app, a few seconds after any change, and when the phone comes back online.
+- **Security on the server:** row-level security in `supabase.sql` lets each person read and write only their own rows. `delete_my_account()` deletes the caller's sign-in, and the cascades remove all their rows.
+- **Signing out** removes the key and the session from the phone but keeps the journal. **Erase all my data** also signs out, and leaves the encrypted cloud copy until the account is deleted.
 
 ### Feedback form
 - Built on **Netlify Forms**. A hidden static `<form name="feedback" data-netlify="true">` in `index.html` lets Netlify detect the form at deploy time. The in-app form posts URL-encoded data to `/` with `form-name=feedback`.

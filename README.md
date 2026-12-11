@@ -52,6 +52,7 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 - **Sharing, on your terms:** every entry is private unless you send it to someone you trust, through WhatsApp, Telegram, email or any app on your phone. Aura itself never sends anything.
 - **Support:** a step-by-step guide to trained help, from peer listeners to one-to-one counselling, plus free helplines.
 - **Install and offline:** add Aura to your home screen and it opens like an app with its own icon, and works without internet.
+- **Optional sign-in and sync:** sign in with an email code (or Google) to keep the journal safe automatically and get it back on another phone. Everything is encrypted on the phone with the person's own sync passphrase before upload, so the server only stores scrambled text.
 - **Backup and restore:** save your journal, story and settings as a file (optionally locked with a passphrase) and restore it on a new phone or after reinstalling.
 - **Safety:** Help now on every screen, a gentle on-device check that offers help if an entry suggests danger, a PIN screen, and helplines throughout.
 - **Feedback:** an in-app form for testers.
@@ -74,6 +75,8 @@ For details on data storage, each feature's logic, the reflection rules and the 
 |---|---|
 | `index.html` | The whole app |
 | `manifest.webmanifest`, `icons/` | App name, colours and icons for installing Aura |
+| `supabase.sql` | Database setup for optional sync: tables, row-level security, account deletion |
+| `SETUP-SYNC.md` | How to turn on sign-in and sync |
 | `sw.js` | Offline helper (service worker): caches the app's own files, never journal data |
 | `worker.js` | Cloudflare Worker for AI reflection: holds the API key, applies limits, adds the rules, calls Claude |
 | `SETUP.md` | Step-by-step deployment guide |
@@ -93,7 +96,8 @@ See [`SETUP.md`](SETUP.md) for full instructions.
 
 - AI reflection is switched off in the current test round.
 - This version is local-only. Community features (the Wall, support circles and hosted meetups) are built but switched off with `COMMUNITY=false` until there's a backend and trained moderators.
-- Data lives only on the device. Backups are manual files, and there's no automatic sync between devices yet.
+- Sync needs a Supabase project (see `SETUP-SYNC.md`). Until it's set up, data lives only on the device, and backups are manual files.
+- A forgotten sync passphrase can't be recovered. The phone's own copy is unaffected.
 - On iPhone, the home-screen app and Safari keep separate storage. Use backup and restore to move data between them.
 - The PIN is a privacy screen, not encryption.
 - The Learn content and the doctor-alert thresholds still need review by a clinician.

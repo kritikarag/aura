@@ -158,7 +158,7 @@ label{font-weight:600;display:block;margin:14px 0 6px}
   <ul style="padding-left:20px">
    <li><strong>It's a prototype</strong>, not a replacement for a therapist, doctor or emergency help.</li>
    <li><strong>For adults, 18 and over.</strong></li>
-   <li><strong>Your journal stays on this device.</strong> Nothing is collected or stored by us.</li>
+   <li><strong>Your journal stays on this device.</strong> Nothing is collected by us. If you choose to turn on sync, your journal is locked with your own passphrase before it leaves your phone, so nobody else can read it.</li>
    <li>Aura never diagnoses or suggests medicine.</li>
   </ul>
   <p class="card warn" style="margin:14px 0">If you're in danger right now, call 112. To talk to a trained counsellor in India, free and any time: Tele-MANAS, 14416 or 1-800-891-4416.</p>
@@ -302,6 +302,18 @@ fbTheme:"Favourite theme",fbScene:"Favourite Just watch scene",fbEx:"Calm exerci
 fbUnsafe:"Did anything feel unsafe or not right?",fbMissing:"What's missing that you wish Aura had?",
 fbTg:"Telegram username (optional, only if you're happy to be contacted)",fbSend:"Send feedback",fbSending:"Sending…",
 fbThanks:"Thank you. Your feedback has been sent. It really helps.",fbErr:"Couldn't send right now. Check your connection and try again.",
+syncH:"Sync across your devices (optional)",syncP:"Sign in to keep your journal safe automatically and get it back on another phone. Aura works fully without signing in.",
+syncEmailL:"Your email",syncSend:"Email me a code",syncGoogle:"Continue with Google",syncEmailBad:"That email doesn't look right.",
+syncPriv:"Your entries are locked on this phone with your sync passphrase before they're uploaded. Nobody else can read them, including the people who run Aura. Your email is used only to sign you in.",
+codeH:"Check your email",codeP:"We sent a sign-in code to {e}. It can take a minute.",codeL:"Code",codeBtn:"Sign in",codeWrong:"That code didn't work. Check it, or ask for a new one.",
+passCreateH:"Create your sync passphrase",passCreateP:"This locks your journal before it leaves your phone. You'll type it once on each new device.",passL:"Sync passphrase",passAgain:"Type it again",
+passWarn:"Aura can't see or reset this passphrase. If you forget it, the cloud copy can't be opened, but everything on this phone stays safe and you can start over.",passCreate:"Lock and sync my journal",
+passShort:"Use at least 8 characters. A short sentence works well.",passMismatch:"The two don't match.",
+passUnlockH:"Enter your sync passphrase",passUnlockP:"Type the passphrase you created, to unlock your journal on this device.",passUnlock:"Unlock and sync",passWrong:"That passphrase didn't unlock your journal. Try again.",
+passForgotP:"Forgot it? You can start over. This erases the cloud copy, then saves what's on this phone with a new passphrase.",passForgot:"Start over with a new passphrase",passForgotSure:"Tap again to erase the cloud copy",
+later:"Later",syncReady:"Sync is on. Your journal is locked and saved.",syncWho:"Signed in as {e}",syncFinish:"Set up your sync passphrase",syncNow:"Sync now",syncOut:"Sign out",
+syncOutDone:"Signed out. Everything stays on this phone.",syncDel:"Delete my account and cloud copy",syncDelSure:"Tap again to delete for good",syncDelDone:"Account and cloud copy deleted. This phone still has your journal.",
+syncBusy:"Syncing…",syncErr:"Couldn't sync right now. It'll try again when you're online.",syncLast:"Last synced: {d}",syncNotYet:"Not synced yet",
 bkH:"Keep your journal safe",bkP:"Everything in Aura lives only on this phone. If you clear your browser, change phones or remove the app, it's gone. A backup is a file you keep somewhere safe, like your Google Drive, your email or WhatsApp's \"Message yourself\".",
 bkPassL:"Lock the backup with a passphrase (recommended)",bkPassH:"Anyone who opens the file needs this to read it. Aura can't recover a forgotten passphrase, so pick one you'll remember.",
 bkSave:"Save a backup",bkSaved:"Backup saved. Keep it somewhere safe.",bkLast:"Last backup: {d}",bkNever:"No backup yet",
@@ -390,6 +402,18 @@ fbTheme:"पसंदीदा थीम",fbScene:"पसंदीदा 'बस
 fbUnsafe:"क्या कुछ असुरक्षित या ठीक नहीं लगा?",fbMissing:"Aura में क्या कमी है जो आप चाहेंगे?",
 fbTg:"Telegram यूज़रनेम (वैकल्पिक, सिर्फ़ अगर आप संपर्क के लिए तैयार हैं)",fbSend:"राय भेजें",fbSending:"भेजा जा रहा है…",
 fbThanks:"धन्यवाद। आपकी राय भेज दी गई। इससे सच में मदद मिलती है।",fbErr:"अभी नहीं भेज पाए। कनेक्शन जाँचकर फिर कोशिश करें।",
+syncH:"अपने डिवाइस में सिंक करें (वैकल्पिक)",syncP:"साइन इन करें ताकि आपकी डायरी अपने-आप सुरक्षित रहे और दूसरे फ़ोन पर वापस मिल जाए। Aura बिना साइन इन के भी पूरी तरह चलता है।",
+syncEmailL:"आपका ईमेल",syncSend:"मुझे कोड ईमेल करें",syncGoogle:"Google से जारी रखें",syncEmailBad:"यह ईमेल सही नहीं लगता।",
+syncPriv:"अपलोड होने से पहले आपकी एंट्रियाँ इसी फ़ोन पर आपके सिंक पासफ़्रेज़ से लॉक हो जाती हैं। कोई और उन्हें नहीं पढ़ सकता, Aura चलाने वाले भी नहीं। आपका ईमेल सिर्फ़ साइन इन के लिए है।",
+codeH:"अपना ईमेल देखें",codeP:"हमने {e} पर साइन-इन कोड भेजा है। इसमें एक मिनट लग सकता है।",codeL:"कोड",codeBtn:"साइन इन करें",codeWrong:"यह कोड काम नहीं किया। जाँचें, या नया कोड मँगाएँ।",
+passCreateH:"अपना सिंक पासफ़्रेज़ बनाएँ",passCreateP:"यह आपकी डायरी को फ़ोन से बाहर जाने से पहले लॉक करता है। हर नए डिवाइस पर इसे एक बार लिखना होगा।",passL:"सिंक पासफ़्रेज़",passAgain:"फिर से लिखें",
+passWarn:"Aura यह पासफ़्रेज़ न देख सकता है, न रीसेट कर सकता है। भूल जाने पर क्लाउड कॉपी नहीं खुलेगी, लेकिन इस फ़ोन पर सब कुछ सुरक्षित रहेगा और आप फिर से शुरू कर सकते हैं।",passCreate:"मेरी डायरी लॉक और सिंक करें",
+passShort:"कम से कम 8 अक्षर रखें। एक छोटा वाक्य अच्छा रहता है।",passMismatch:"दोनों मेल नहीं खाते।",
+passUnlockH:"अपना सिंक पासफ़्रेज़ लिखें",passUnlockP:"इस डिवाइस पर अपनी डायरी खोलने के लिए वही पासफ़्रेज़ लिखें जो आपने बनाया था।",passUnlock:"खोलें और सिंक करें",passWrong:"इस पासफ़्रेज़ से आपकी डायरी नहीं खुली। फिर से कोशिश करें।",
+passForgotP:"भूल गए? आप फिर से शुरू कर सकते हैं। इससे क्लाउड कॉपी मिट जाएगी, फिर इस फ़ोन का डेटा नए पासफ़्रेज़ के साथ सहेजा जाएगा।",passForgot:"नए पासफ़्रेज़ से फिर शुरू करें",passForgotSure:"क्लाउड कॉपी मिटाने के लिए फिर दबाएँ",
+later:"बाद में",syncReady:"सिंक चालू है। आपकी डायरी लॉक होकर सहेज ली गई।",syncWho:"{e} के रूप में साइन इन",syncFinish:"अपना सिंक पासफ़्रेज़ सेट करें",syncNow:"अभी सिंक करें",syncOut:"साइन आउट",
+syncOutDone:"साइन आउट हो गया। सब कुछ इसी फ़ोन पर है।",syncDel:"मेरा अकाउंट और क्लाउड कॉपी हटाएँ",syncDelSure:"हमेशा के लिए हटाने को फिर दबाएँ",syncDelDone:"अकाउंट और क्लाउड कॉपी हटा दी गई। इस फ़ोन पर आपकी डायरी अब भी है।",
+syncBusy:"सिंक हो रहा है…",syncErr:"अभी सिंक नहीं हो सका। ऑनलाइन होने पर फिर कोशिश होगी।",syncLast:"पिछला सिंक: {d}",syncNotYet:"अभी सिंक नहीं हुआ",
 bkH:"अपनी डायरी सुरक्षित रखें",bkP:"Aura में सब कुछ सिर्फ़ इसी फ़ोन पर रहता है। अगर आप ब्राउज़र साफ़ करें, फ़ोन बदलें या ऐप हटा दें, तो यह मिट जाएगा। बैकअप एक फ़ाइल है जिसे आप किसी सुरक्षित जगह रखते हैं, जैसे Google Drive, अपना ईमेल या WhatsApp पर \"Message yourself\"।",
 bkPassL:"बैकअप को पासफ़्रेज़ से लॉक करें (सुझाया गया)",bkPassH:"फ़ाइल खोलने वाले को इसे पढ़ने के लिए यह चाहिए होगा। भूला हुआ पासफ़्रेज़ Aura वापस नहीं ला सकता, इसलिए ऐसा चुनें जो याद रहे।",
 bkSave:"बैकअप सहेजें",bkSaved:"बैकअप सहेजा गया। इसे सुरक्षित जगह रखें।",bkLast:"पिछला बैकअप: {d}",bkNever:"अभी तक कोई बैकअप नहीं",
@@ -469,7 +493,8 @@ const CRISIS=/kill myself|end my life|want to die|wanna die|don'?t want to live|
 
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem("aura."+k);return v===null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
-set(k,v){mem[k]=v;try{localStorage.setItem("aura."+k,JSON.stringify(v))}catch(e){}},
+set(k,v){mem[k]=v;try{localStorage.setItem("aura."+k,JSON.stringify(v))}catch(e){}if(typeof syncSoon==="function")syncSoon()},
+del(k){delete mem[k];try{localStorage.removeItem("aura."+k)}catch(e){}},
 clear(){for(const k in mem)delete mem[k];try{Object.keys(localStorage).filter(k=>k.startsWith("aura.")).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 
 /* Keeping data safe: persistent storage, install, backup and restore. Nothing here talks to a server. */
@@ -484,7 +509,7 @@ askPersist();
 const enc=new TextEncoder(),dec=new TextDecoder();
 const toB64=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
 const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-const BK_SKIP=["pin","bkSnooze","instOff"];   // never put the PIN in a backup
+const BK_SKIP=["pin","bkSnooze","instOff","syncBase","syncPull","syncAt"];   // never put the PIN in a backup
 function backupData(){const d={};
   try{Object.keys(localStorage).filter(k=>k.startsWith("aura.")).forEach(k=>{try{d[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}})}catch(e){}
   for(const k in mem)if(!(k in d))d[k]=mem[k];
@@ -506,7 +531,93 @@ async function saveBackup(pass){const name="aura-backup-"+new Date().toISOString
   store.set("lastBackup",Date.now());return true}
 async function restoreBackup(file,pass){const data=await readBackup(await file.text(),pass);const pin=store.get("pin",null);
   store.clear();for(const k in data)store.set(k,data[k]);if(pin)store.set("pin",pin);store.set("welcomed",true);store.set("lastBackup",Date.now())}
-function bkNudgeHTML(){const last=store.get("lastBackup",0),n=entries().length,newer=entries().some(e=>e.ts>last);
+
+/* Optional sign-in and encrypted sync across devices (Supabase).
+   Fill in the two values from your Supabase project (Project settings → API). The anon key is meant
+   to be public: row-level security in supabase.sql makes sure each person only reaches their own rows.
+   Journal data is encrypted on the phone with a key made from the person's sync passphrase, so the
+   server (and you) only ever see scrambled text. Leave the URL empty and the sync section stays hidden. */
+const SUPABASE_URL="";
+const SUPABASE_ANON_KEY="";
+const SYNC_GOOGLE=false;   // set to true once Google sign-in is switched on in Supabase
+const SYNC_SKIP=["pin","bkSnooze","instOff","lastBackup","syncBase","syncPull","syncAt"];
+let sb=null,syncUser=null,syncKey=null,syncVault=null,syncBusy=false,syncAgain=false,syncTimer=null,syncApplying=false,syncState="",syncEmailAddr="",syncAsked=false,syncConfirm="";
+const syncOn=()=>!!(window.__AURA_SB||(SUPABASE_URL&&SUPABASE_ANON_KEY));
+async function getSb(){if(sb)return sb;if(window.__AURA_SB)return sb=window.__AURA_SB;
+  const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  return sb=m.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
+function syncIdb(){return new Promise((res,rej)=>{const r=indexedDB.open("aura-sync",1);r.onupgradeneeded=()=>r.result.createObjectStore("keys");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function keyGet(uid){try{const db=await syncIdb();return await new Promise(res=>{const q=db.transaction("keys").objectStore("keys").get(uid);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function keyPut(uid,k){const db=await syncIdb();await new Promise((res,rej)=>{const tx=db.transaction("keys","readwrite");tx.objectStore("keys").put(k,uid);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function keyClear(){try{const db=await syncIdb();await new Promise(res=>{const tx=db.transaction("keys","readwrite");tx.objectStore("keys").clear();tx.oncomplete=res;tx.onerror=res})}catch(e){}}
+// The key can't be exported from the browser (extractable: false); it is kept in IndexedDB so this phone never asks again.
+async function syncDerive(pass,salt){const base=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(key,label,obj){const iv=crypto.getRandomValues(new Uint8Array(12));   // label is bound in, so rows can't be swapped
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc.encode(label)},key,enc.encode(JSON.stringify(obj)));return {iv:toB64(iv),data:toB64(new Uint8Array(ct))}}
+async function unseal(key,label,iv,data){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(iv),additionalData:enc.encode(label)},key,fromB64(data));return JSON.parse(dec.decode(pt))}
+function hashOf(v){const s=JSON.stringify(v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"."+s.length}
+function localRows(){const rows={},d=backupData();
+  for(const k in d){if(SYNC_SKIP.includes(k))continue;if(k==="entries")(d.entries||[]).forEach(e=>{if(e&&e.id)rows["entry:"+e.id]=e});else rows["k:"+k]=d[k]}return rows}
+function applyRow(label,val){
+  if(label.startsWith("entry:")){const id=label.slice(6);const l=entries().filter(e=>e.id!==id);if(val!==undefined)l.push(val);l.sort((a,b)=>a.ts-b.ts);saveEntries(l)}
+  else{const k=label.slice(2);if(SYNC_SKIP.includes(k))return;if(val===undefined)store.del(k);else store.set(k,val)}}
+function syncSoon(){if(syncApplying||!syncUser||!syncKey)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,2500)}
+// Three-way sync: compare this phone, the cloud, and what both agreed on last time ("base").
+async function syncNow(){if(!syncUser||!syncKey)return;if(syncBusy){syncAgain=true;return}syncBusy=true;syncState="busy";let changed=false;
+  try{const c=await getSb(),base=store.get("syncBase",{}),since=store.get("syncPull",null),first=!since;
+    let remote=[];for(let from=0;;from+=500){let q=c.from("items").select("key,iv,data,deleted,updated_at");if(since)q=q.gt("updated_at",since);
+      const {data,error}=await q.order("updated_at",{ascending:true}).range(from,from+499);if(error)throw error;remote=remote.concat(data||[]);if(!data||data.length<500)break}
+    let maxTs=since;const local=localRows();syncApplying=true;
+    for(const r of remote){if(!maxTs||r.updated_at>maxTs)maxTs=r.updated_at;
+      const rv=r.deleted?undefined:await unseal(syncKey,r.key,r.iv,r.data),rh=rv===undefined?null:hashOf(rv);
+      const lv=local[r.key],lh=lv===undefined?null:hashOf(lv),bh=base[r.key]??null;
+      const takeRemote=lh===bh||(lh===null&&rh!==null)||(first&&r.key.startsWith("k:"));
+      if(takeRemote){if(lh!==rh){applyRow(r.key,rv);changed=true}if(rh===null)delete base[r.key];else base[r.key]=rh}
+      else if(lh===rh){if(rh===null)delete base[r.key];else base[r.key]=rh}}
+    syncApplying=false;
+    const now=localRows(),keys=new Set([...Object.keys(now),...Object.keys(base)]),push=[];
+    for(const k of keys){const lh=now[k]===undefined?null:hashOf(now[k]);if(lh===(base[k]??null))continue;
+      push.push(lh===null?{user_id:syncUser.id,key:k,iv:"",data:"",deleted:true,_h:null}:{user_id:syncUser.id,key:k,...await seal(syncKey,k,now[k]),deleted:false,_h:lh})}
+    for(let i=0;i<push.length;i+=200){const part=push.slice(i,i+200);
+      const {error}=await c.from("items").upsert(part.map(({_h,...r})=>r),{onConflict:"user_id,key"});if(error)throw error;
+      part.forEach(r=>{if(r._h===null)delete base[r.key];else base[r.key]=r._h})}
+    syncApplying=true;store.set("syncBase",base);if(maxTs)store.set("syncPull",maxTs);store.set("syncAt",Date.now());syncApplying=false;syncState="ok"}
+  catch(e){syncApplying=false;syncState="err";console.warn("Aura sync:",e)}
+  finally{syncBusy=false;if(changed&&!$("sheet").classList.contains("open"))render();refreshSyncLine();if(syncAgain){syncAgain=false;syncSoon()}}}
+function refreshSyncLine(){const el=document.getElementById("syncLine");if(el)el.textContent=syncLineText()}
+function syncLineText(){if(syncState==="busy")return t("syncBusy");if(syncState==="err")return t("syncErr");const at=store.get("syncAt",0);return at?t("syncLast").replace("{d}",fmt(at)):t("syncNotYet")}
+async function syncSetUser(u){const prev=syncUser&&syncUser.id;syncUser=u||null;
+  if(!u){syncKey=null;return}
+  if(prev!==u.id){syncKey=await keyGet(u.id);if(syncKey)syncNow();else if(!syncAsked){syncAsked=true;syncPassSheet()}}
+  if(!view&&!$("sheet").classList.contains("open"))render()}
+async function syncInit(){if(!syncOn())return;try{const c=await getSb();const {data}=await c.auth.getSession();await syncSetUser(data&&data.session?data.session.user:null);
+  c.auth.onAuthStateChange((ev,s)=>{syncSetUser(s?s.user:null)});addEventListener("online",syncSoon);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncSoon()})}catch(e){console.warn("Aura sync:",e)}}
+async function syncPassSheet(){const c=await getSb();const {data,error}=await c.from("vaults").select("salt,check_iv,check_data").maybeSingle();
+  if(error)return toast(t("syncErr"));syncVault=data||null;syncConfirm="";
+  openSheet(syncVault?`<h2>${t("passUnlockH")}</h2><p class="muted">${t("passUnlockP")}</p>
+   <label for="sp1">${t("passL")}</label><input id="sp1" type="password" autocomplete="current-password">
+   <p style="margin-top:12px"><button class="primary" data-act="syncUnlock">${t("passUnlock")}</button></p>
+   <p class="note" style="margin-top:18px">${t("passForgotP")}</p><button class="ghost" data-act="syncReset" style="color:var(--coral)">${t("passForgot")}</button>
+   <button class="ghost" data-act="closeSheet">${t("later")}</button>`
+  :`<h2>${t("passCreateH")}</h2><p class="muted">${t("passCreateP")}</p>
+   <label for="sp1">${t("passL")}</label><input id="sp1" type="password" autocomplete="new-password">
+   <label for="sp2">${t("passAgain")}</label><input id="sp2" type="password" autocomplete="new-password">
+   <div class="card warn" style="margin-top:12px"><p style="margin:0">${t("passWarn")}</p></div>
+   <p style="margin-top:12px"><button class="primary" data-act="syncCreate">${t("passCreate")}</button></p>
+   <button class="ghost" data-act="closeSheet">${t("later")}</button>`)}
+async function syncUseKey(key){await keyPut(syncUser.id,key);syncKey=key;syncApplying=true;store.del("syncBase");store.del("syncPull");syncApplying=false;closeSheet();toast(t("syncReady"));await syncNow();render()}
+function syncSettingsHTML(){if(!syncOn())return "";
+  if(!syncUser)return `<h3 style="margin-top:20px">${t("syncH")}</h3><p class="note">${t("syncP")}</p>
+   <label for="syncEmail">${t("syncEmailL")}</label><div class="row"><input id="syncEmail" type="email" autocomplete="email" inputmode="email" style="flex:1;min-width:160px" value="${esc(syncEmailAddr)}"><button data-act="syncEmail">${t("syncSend")}</button></div>
+   ${SYNC_GOOGLE?`<p style="margin-top:10px"><button data-act="syncGoogle">${t("syncGoogle")}</button></p>`:""}<p class="note">${t("syncPriv")}</p>`;
+  const who=esc(t("syncWho").replace("{e}",syncUser.email||""));
+  if(!syncKey)return `<h3 style="margin-top:20px">${t("syncH")}</h3><p class="note">${who}</p><button class="primary" data-act="syncPass">${t("syncFinish")}</button> <button class="ghost" data-act="syncOut">${t("syncOut")}</button>`;
+  return `<h3 style="margin-top:20px">${t("syncH")}</h3><p class="note">${who}<br><span id="syncLine">${syncLineText()}</span></p>
+   <div class="row"><button data-act="syncNowBtn">${t("syncNow")}</button><button class="ghost" data-act="syncOut">${t("syncOut")}</button></div>
+   <p style="margin-top:8px"><button class="ghost" data-act="syncDelete" style="color:var(--coral)">${syncConfirm==="del"?t("syncDelSure"):t("syncDel")}</button></p>`}
+function bkNudgeHTML(){if(syncUser&&syncKey)return "";const last=store.get("lastBackup",0),n=entries().length,newer=entries().some(e=>e.ts>last);
   if(!n||!newer||Date.now()<store.get("bkSnooze",0))return "";
   if(last?Date.now()-last<7*864e5:n<3)return "";
   return `<div class="card" style="border-color:var(--teal)"><h3>${t("bkNudgeH")}</h3><p class="muted">${t("bkNudgeP")}</p><div class="row"><button class="primary" data-act="bkOpen">${t("bkNow")}</button><button class="ghost" data-act="bkLater">${t("bkLater")}</button></div></div>`}
@@ -848,6 +959,7 @@ function settingsSheet(){const pin=store.get("pin",null);
   openSheet(`<h2>${t("setH")}</h2><label>${t("lang")}</label><div class="row"><button class="chip" data-setlang="en" aria-pressed="${lang==="en"}">English</button><button class="chip" data-setlang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div>
   <label for="newPin">${pin?t("pinOn"):t("pinSet")}</label>${pin?`<button data-act="pinOff">${t("pinOff")}</button>`:`<div class="row"><input id="newPin" inputmode="numeric" maxlength="4" type="password" style="max-width:140px"><button data-act="pinSave">${t("pinSave")}</button></div>`}
   <label class="eyes" style="margin-top:18px"><input type="checkbox" data-learnsug ${store.get("learnSuggest",true)?"checked":""}> ${t("suggestSet")}</label><p class="note">${t("suggestSetP")}</p>
+  ${syncSettingsHTML()}
   <h3 style="margin-top:20px">${t("bkH")}</h3><p class="note">${store.get("lastBackup",0)?esc(t("bkLast").replace("{d}",fmt(store.get("lastBackup",0)))):t("bkNever")}</p><button data-act="bkOpen">${t("bkBtn")}</button>
   <h3 style="margin-top:20px">${t("instH")}</h3>${installHTML()}
   <p style="margin-top:18px"><button data-act="fb">${t("feedback")}</button></p>
@@ -944,6 +1056,29 @@ document.addEventListener("click",ev=>{
   if(a==="unshare"){update(view.id,e=>{e.share="private";e.tomorrow=false});view.shareSel="private";return render()}
   if(a==="sendEntry"){const x=entries().find(e=>e.id===view.id);return sendText(x.text)}
   if(a==="sendStory"||a==="copyStory"){saveStoryFields();const txt=storyText();return a==="sendStory"?sendText(txt):navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast("—"))}
+  if(a==="syncEmail"){const em=($("syncEmail").value||"").trim();if(!/^\S+@\S+\.\S+$/.test(em))return toast(t("syncEmailBad"));syncEmailAddr=em;
+    getSb().then(c=>c.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}})).then(({error})=>{if(error)return toast(t("syncErr"));
+      openSheet(`<h2>${t("codeH")}</h2><p class="muted">${esc(t("codeP").replace("{e}",em))}</p><label for="syncCode">${t("codeL")}</label><input id="syncCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+      <p style="margin-top:12px"><button class="primary" data-act="syncCode">${t("codeBtn")}</button></p><button class="ghost" data-act="closeSheet">${t("cancel")}</button>`)}).catch(()=>toast(t("syncErr")));return}
+  if(a==="syncCode"){const code=($("syncCode").value||"").replace(/\s/g,"");if(!code)return;
+    getSb().then(c=>c.auth.verifyOtp({email:syncEmailAddr,token:code,type:"email"})).then(({data,error})=>{if(error)return toast(t("codeWrong"));closeSheet();syncAsked=false;syncSetUser(data.user||(data.session&&data.session.user))}).catch(()=>toast(t("codeWrong")));return}
+  if(a==="syncGoogle"){getSb().then(c=>c.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}));return}
+  if(a==="syncPass")return syncPassSheet();
+  if(a==="syncCreate"){const p1=$("sp1").value,p2=$("sp2").value;if(p1.length<8)return toast(t("passShort"));if(p1!==p2)return toast(t("passMismatch"));
+    b.disabled=true;(async()=>{const salt=crypto.getRandomValues(new Uint8Array(16)),key=await syncDerive(p1,salt),chk=await seal(key,"check","aura-ok");
+      const c=await getSb();const {error}=await c.from("vaults").insert({user_id:syncUser.id,salt:toB64(salt),check_iv:chk.iv,check_data:chk.data});if(error)throw error;await syncUseKey(key)})()
+      .catch(()=>toast(t("syncErr"))).finally(()=>{b.disabled=false});return}
+  if(a==="syncUnlock"){const p=$("sp1").value;if(!p||!syncVault)return;b.disabled=true;
+    (async()=>{const key=await syncDerive(p,fromB64(syncVault.salt));let ok=false;try{ok=(await unseal(key,"check",syncVault.check_iv,syncVault.check_data))==="aura-ok"}catch(e){}
+      if(!ok)return toast(t("passWrong"));await syncUseKey(key)})().catch(()=>toast(t("syncErr"))).finally(()=>{b.disabled=false});return}
+  if(a==="syncReset"){if(syncConfirm!=="reset"){syncConfirm="reset";b.textContent=t("passForgotSure");return}
+    (async()=>{const c=await getSb();await c.from("items").delete().eq("user_id",syncUser.id);await c.from("vaults").delete().eq("user_id",syncUser.id);syncVault=null;syncPassSheet()})().catch(()=>toast(t("syncErr")));return}
+  if(a==="syncNowBtn"){syncNow();refreshSyncLine();return}
+  if(a==="syncOut"){(async()=>{clearTimeout(syncTimer);await keyClear();syncKey=null;syncApplying=true;["syncBase","syncPull","syncAt"].forEach(k=>store.del(k));syncApplying=false;
+    const c=await getSb();await c.auth.signOut();syncUser=null;toast(t("syncOutDone"));closeSheet();render()})();return}
+  if(a==="syncDelete"){if(syncConfirm!=="del"){syncConfirm="del";b.textContent=t("syncDelSure");return}
+    (async()=>{const c=await getSb();const {error}=await c.rpc("delete_my_account");if(error)throw error;await keyClear();syncKey=null;syncApplying=true;["syncBase","syncPull","syncAt"].forEach(k=>store.del(k));syncApplying=false;
+      try{await c.auth.signOut()}catch(e){}syncUser=null;toast(t("syncDelDone"));closeSheet();render()})().catch(()=>toast(t("syncErr")));return}
   if(a==="bkOpen")return backupSheet();
   if(a==="bkLater"){store.set("bkSnooze",Date.now()+7*864e5);return render()}
   if(a==="instOff"){store.set("instOff",true);return render()}
@@ -980,7 +1115,7 @@ document.addEventListener("click",ev=>{
   if(a==="copyNum"){navigator.clipboard.writeText("14416").then(()=>toast("14416")).catch(()=>{});return}
   if(a==="pinSave"){const v=$("newPin").value;if(/^\d{4}$/.test(v)){store.set("pin",v);settingsSheet()}return}
   if(a==="pinOff"){store.set("pin",null);return settingsSheet()}
-  if(a==="clear"){store.clear();lang="en";view=null;tab="today";closeSheet();return render()}
+  if(a==="clear"){if(syncUser){clearTimeout(syncTimer);keyClear();syncKey=null;getSb().then(c=>c.auth.signOut()).catch(()=>{});syncUser=null}store.clear();lang="en";view=null;tab="today";closeSheet();return render()}
 });
 document.addEventListener("change",ev=>{if(ev.target.matches("[data-learnsug]")){store.set("learnSuggest",ev.target.checked);return}if(ev.target.matches("[data-eyes]")){store.set("eyes",ev.target.checked);if($("sheet").classList.contains("open"))crisisSheet();else render()}});
 $("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeSheet()});
@@ -1001,6 +1136,8 @@ if(!store.get("welcomed",false))$("welcome").classList.add("open");
 $("welcomeOk").addEventListener("click",()=>{store.set("welcomed",true);$("welcome").classList.remove("open")});
 if(store.get("pin",null)){$("lock").classList.add("open");setTimeout(()=>$("pinIn").focus(),50)}
 render();
+syncInit();
+if(window.__AURA_SB)window.__aura={syncNow,entries,saveEntries,get key(){return syncKey}};   // test hook, only with the fake backend
 /* Browser speech: dictation and read-aloud */
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
