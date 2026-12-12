@@ -10,7 +10,7 @@ This document explains how the test version of Aura is built: where data lives, 
 - **Everything runs on the phone.** Screens, logic, safety checks and storage all run in the tester's browser.
 - **Only two things can ever leave the phone:**
   1. **Feedback**, when a tester chooses to submit the feedback form (sent to Netlify Forms).
-  2. **AI reflection** on a single entry, when a tester taps "Reflect" (sent through a Cloudflare Worker to the Claude API). *This is switched off in the current test round.*
+  2. **AI reflection** on a single entry, when a tester taps "Reflect" (sent through a Cloudflare Worker to Cloudflare Workers AI). *This is switched off until the Worker is deployed.*
 - **Deployment:** every push to `main` on GitHub triggers an automatic Netlify deploy of `index.html`.
 
 ## Where data lives
@@ -109,17 +109,26 @@ Everything stays on the device, so there are three layers of protection, none of
 - It sends only the answers, plus the app language and the number of entries written. It never sends journal content. A honeypot field filters out bots.
 - Responses appear in Netlify → Forms (and by email, if notifications are on).
 
-### AI reflection (off in this round)
+### AI reflection (off until the Worker is deployed)
 - The button only appears when `REFLECT_URL` is set at the top of `index.html`.
 - When it's on, the app sends **one entry**, its prompt and short snippets of up to three recent entries to the Cloudflare Worker in `worker.js`.
 - The **Worker**:
-  - holds the API key as a secret, so it never appears in the app
+  - uses Cloudflare Workers AI through a built-in binding (`AI`), so there's no API key at all. The default model is Google's Gemma 4 26B (`@cf/google/gemma-4-26b-a4b-it`), chosen because it handles Hindi well and uses little of the free daily allowance. Cloudflare doesn't keep or train on what's sent.
   - only accepts requests from the app's own origin
   - applies per-person and global daily limits (optionally stored in Cloudflare KV)
   - adds the reflection rules on the server, so the app can't change them
-  - calls the Claude API (Claude Haiku 5.5 by default)
+  - can use the Claude API instead (`PROVIDER=anthropic` plus an `ANTHROPIC_API_KEY` secret)
+  - turns "free allowance used up" into a friendly limit message
   - stores and logs nothing
 - **The reflection rules:** mirror without judging, validate feelings but not one-sided interpretations, never minimise real harm, gently name the writer's own part when it's there, offer other readings only as questions, use no labels or diagnoses, never flatter or act as a companion, point out loops, and suggest a small real-world step. If the entry suggests danger, the step is Tele-MANAS or someone the writer trusts.
+
+### Mood check-in (PHQ-9 and GAD-7)
+- Support → *Check in on your mood* shows the two standard questionnaires in their official English wording, with the usual 2-week question, the four answers and the "how difficult" question. In Hindi mode it shows the official Hindi (India) versions from phqscreeners.com word for word (`SCREEN_HI`). The Hindi GAD-7 form has no "how difficult" question, so it reuses the identical one from the Hindi PHQ-9.
+- **Scoring is fixed, never AI:** each answer scores 0–3. PHQ-9 bands are 0–4 minimal, 5–9 mild, 10–14 moderate, 15–19 moderately severe and 20–27 severe. GAD-7 bands are 0–4 minimal, 5–9 mild, 10–14 moderate and 15–21 severe.
+- **Self-harm question:** any answer above "Not at all" on PHQ-9 question 9 shows Tele-MANAS and 112 straight away, and again at the top of the result, whatever the total.
+- **Results** say "your answers suggest … symptoms" with a next step for that band, plus a clear note that it's a screening, not a diagnosis. Results are saved in `aura.screens` (synced and backed up like everything else), with earlier results listed and a summary to send or copy for a professional.
+- **Optional AI explanation:** sends only the scores, bands, answers and the "how difficult" answer, never journal text, to the Worker's `screen` mode. Its rules forbid diagnosing or naming any condition beyond "symptoms of depression/anxiety", and put helplines first if the self-harm answer was above zero.
+- PHQ-9 and GAD-7 were developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission is required to reproduce, translate, display or distribute them.
 
 ### Themes and language
 - Colours are CSS custom properties using `light-dark()`, so every theme works in light and dark mode. The theme is set with a `data-pal` attribute on `<html>`.

@@ -54,6 +54,7 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 - **Install and offline:** add Aura to your home screen and it opens like an app with its own icon, and works without internet.
 - **Optional sign-in and sync:** sign in with an email code (or Google) to keep the journal safe automatically and get it back on another phone. Everything is encrypted on the phone with the person's own sync passphrase before upload, so the server only stores scrambled text.
 - **Backup and restore:** save your journal, story and settings as a file (optionally locked with a passphrase) and restore it on a new phone or after reinstalling.
+- **Mood check-in:** the PHQ-9 (depression symptoms) and GAD-7 (anxiety symptoms) questionnaires, scored by fixed rules, with plain-language results, a summary to show a professional, and an optional AI explanation. It's a screening, not a diagnosis, and any answer above zero on the self-harm question shows helplines straight away.
 - **Safety:** Help now on every screen, a gentle on-device check that offers help if an entry suggests danger, a PIN screen, and helplines throughout.
 - **Feedback:** an in-app form for testers.
 - **AI reflection (off in this test round):** an opt-in reflection on a single entry that mirrors without simply agreeing, gently names the writer's own part, and never diagnoses or labels anyone.
@@ -64,7 +65,7 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 
 - **One file, no build step.** The whole app is `index.html` (HTML, CSS and vanilla JavaScript), served by Netlify. Every push to `main` deploys automatically.
 - **Private by design.** Journal entries, My Story, pause plans and body logs are stored only in the browser's `localStorage`. There are no accounts and no analytics.
-- **Only two things can leave the phone:** feedback a tester chooses to submit (Netlify Forms), and, when it's switched on, a single entry sent for AI reflection through a Cloudflare Worker to the Claude API.
+- **Only what you choose leaves the phone:** feedback you submit (Netlify Forms); when AI is switched on, a single entry you ask to reflect on, or your check-in answers when you ask for an explanation (sent through a Cloudflare Worker to Cloudflare Workers AI, which doesn't keep or train on it); and, if you turn on sync, your journal encrypted with your own passphrase.
 - **Safety logic runs on the device:** crisis-language checks, doctor-alert rules and Learn suggestions all run locally.
 
 For details on data storage, each feature's logic, the reflection rules and the Worker, see **[docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)**.
@@ -78,7 +79,7 @@ For details on data storage, each feature's logic, the reflection rules and the 
 | `supabase.sql` | Database setup for optional sync: tables, row-level security, account deletion |
 | `SETUP-SYNC.md` | How to turn on sign-in and sync |
 | `sw.js` | Offline helper (service worker): caches the app's own files, never journal data |
-| `worker.js` | Cloudflare Worker for AI reflection: holds the API key, applies limits, adds the rules, calls Claude |
+| `worker.js` | Cloudflare Worker for AI reflections and check-in explanations: applies limits and the rules, and calls Cloudflare Workers AI (free, no key) or, optionally, Claude |
 | `SETUP.md` | Step-by-step deployment guide |
 | `docs/HOW-IT-WORKS.md` | Technical details |
 | `docs/architecture.png` | Architecture diagram |
@@ -87,7 +88,7 @@ For details on data storage, each feature's logic, the reflection rules and the 
 ## Running your own copy
 
 1. Host `index.html` on any static host (Netlify or GitHub Pages).
-2. Optional, for AI reflection: deploy `worker.js` on Cloudflare Workers with `ANTHROPIC_API_KEY` (secret) and `ALLOWED_ORIGIN` (your site), then set `REFLECT_URL` at the top of `index.html`.
+2. Optional, for AI reflection: follow `SETUP.md` to deploy `worker.js` on Cloudflare with a Workers AI binding and `ALLOWED_ORIGIN`, then set `REFLECT_URL` at the top of `index.html`.
 3. Optional, for feedback: on Netlify, turn on **Forms → Form detection** and redeploy.
 
 See [`SETUP.md`](SETUP.md) for full instructions.

@@ -1,70 +1,61 @@
-# Putting Aura online for testers
+# Turning on AI reflections
 
-You'll set up two free pieces:
+The app itself is already online (Netlify, deployed from this repo). This guide switches on the one
+piece that needs a small server: the **reflection helper** in `worker.js`. It writes reflections on
+journal entries and explains mood check-in results.
 
-1. **The app**: `index.html` on GitHub Pages.
-2. **The reflection helper**: `worker.js` on Cloudflare Workers. It holds your Claude API key so the key is never in the app.
-
-You never need to share your API key with anyone, including Claude.
+It runs on **Cloudflare Workers AI**:
+- **Free:** every account gets 10,000 Neurons a day at no charge. With the default model that's a few
+  hundred requests a day, and the Worker caps itself at 250 a day to stay inside it.
+- **No API key:** the Worker reaches the AI through a built-in connection, so there's no key to create,
+  store or leak.
+- **Private:** Cloudflare doesn't keep what's sent once the answer is returned, and doesn't use it to
+  train models. The Worker itself stores and logs nothing.
 
 ---
 
-## Step 1: Get a Claude API key
-
-You'll use the credit already on your Claude Console account.
-
-1. Go to **platform.claude.com** → **API keys** → **Create key**. Name it `aura-reflect`.
-2. Copy the key and keep it somewhere safe. You'll paste it into Cloudflare in Step 2, and nowhere else.
-3. Under **Limits** (or **Billing**), set a monthly spend limit, for example $10, so a busy week can't drain your credit.
-
-Anthropic doesn't use API inputs or outputs to train its models by default, which matters for journal entries.
-
-## Step 2: Deploy the reflection helper on Cloudflare
-
+## Step 1: Create the Worker
 1. Sign up at **dash.cloudflare.com** (free).
 2. Go to **Workers & Pages → Create → Create Worker**. Name it `aura-reflect` and click **Deploy**.
 3. Click **Edit code**, delete the sample code, paste in all of `worker.js`, and click **Deploy**.
-4. Go to the Worker's **Settings → Variables and Secrets** and add:
-   - `ANTHROPIC_API_KEY`: type **Secret**, value = your key
-   - `ALLOWED_ORIGIN`: type **Text**, value = your site address from Step 3, e.g. `https://yourname.github.io` (no slash at the end, no `/aura`)
-   - Optional: `MODEL` (default `claude-haiku-5-5`), `PER_USER_DAILY` (default 15), `GLOBAL_DAILY` (default 500)
-5. Recommended: go to **Storage & Databases → KV → Create namespace** called `aura-limits`. Then in the Worker's **Settings → Bindings → Add → KV namespace**, set the variable name to `AURA_LIMITS` and choose `aura-limits`. This makes the daily limits reliable.
-6. Copy your Worker's address, for example `https://aura-reflect.yourname.workers.dev`.
 
-## Step 3: Put the app on GitHub Pages
+## Step 2: Connect it to Workers AI
+1. In the Worker, open **Settings → Bindings → Add → Workers AI**.
+2. Set the variable name to `AI` (capital letters) and save.
 
-1. Open `index.html` in a text editor. Near the top of the script, fill in:
-   ```js
-   const REFLECT_URL="https://aura-reflect.yourname.workers.dev";
-   const FEEDBACK_URL="https://forms.gle/your-form";
-   ```
-2. Create a **public** GitHub repo called `aura` and upload `index.html` to it.
-3. Go to **Settings → Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and click **Save**.
-4. After a minute your app is live at `https://yourname.github.io/aura/`.
+## Step 3: Settings
+In **Settings → Variables and Secrets**, add:
+- `ALLOWED_ORIGIN` (Text): `https://aura-test-fs5z.netlify.app` (no slash at the end)
+- Optional: `PER_USER_DAILY` (default 10), `GLOBAL_DAILY` (default 250), `MODEL`
+  (default `@cf/google/gemma-4-26b-a4b-it`, which handles Hindi well)
 
-## Step 4: Test it yourself first
+Recommended: **Storage & Databases → KV → Create namespace** called `aura-limits`, then in the Worker's
+**Settings → Bindings → Add → KV namespace**, variable name `AURA_LIMITS`. This keeps the daily limits
+reliable across restarts.
 
-- Open the link on your phone in Chrome. You should see the welcome screen.
-- Write an entry and tap **Reflect with Aura**. If you see "isn't switched on," `REFLECT_URL` is empty. If you see "Couldn't reflect," check that `ALLOWED_ORIGIN` exactly matches your site (for example `https://yourname.github.io`).
-- Try the mic in Chrome. Other browsers can still use the keyboard's own mic button.
+## Step 4: Connect the app
+Copy your Worker's address (for example `https://aura-reflect.yourname.workers.dev`) and either send it to
+Claude or put it near the top of the script in `index.html`:
+```js
+const REFLECT_URL="https://aura-reflect.yourname.workers.dev";
+```
+The address isn't a secret.
 
-## Step 5: The feedback form
+## Step 5: Test it
+- Write an entry and tap **Reflect with Aura**. "Couldn't reflect" usually means `ALLOWED_ORIGIN` doesn't
+  exactly match the site, or the Workers AI binding isn't named `AI`.
+- Do a mood check-in (Support tab) and tap **Explain my result**.
+- Try a few tricky entries (one-sided stories, the writer snapping at someone, real mistreatment) and check
+  the reflections follow Aura's rules. Small open models can be weaker at this than Claude.
 
-Make a short Google Form or Tally form. Useful questions:
-- Which theme did you like most? Which Just watch scene?
-- Which calm exercise helped, if any?
-- Did the reflection feel fair: not too agreeable, not too harsh?
-- Was anything confusing, or did anything feel unsafe?
-- Would you use this again? Why or why not?
+## Optional: use Claude instead
+If Workers AI reflections aren't good enough, the same Worker can use Claude:
+1. Create a key at **platform.claude.com → API keys**, and set a monthly spend limit.
+2. Add `ANTHROPIC_API_KEY` (type **Secret**) and `PROVIDER` = `anthropic`. `MODEL` then defaults to `claude-haiku-5-5`.
 
-## Before posting on Reddit
+Never paste the key into chat, the app or GitHub. It only goes into Cloudflare as a Secret.
 
-- Post in feedback communities (r/SideProject, r/alphaandbetausers, r/UXDesign, Indian tech subreddits), not in mental health support communities.
-- Read each subreddit's rules about self-promotion first.
-- Say clearly that it's an early prototype, it's 18+, journals stay on the phone, and reflections are written by Anthropic's Claude.
-
-## What testers won't get yet
-
-- The Wall, replies and requests only live on each tester's own phone, so testers won't see each other.
-- Support circles and in-person gatherings are waitlist screens only.
-- The doctor-alert rules and the Learn cards haven't been reviewed by a clinician yet.
+## Before posting publicly
+- Say clearly that it's an early test version, for adults 18+, and not a replacement for therapy.
+- Mention that reflections and explanations are written by AI and only happen when someone taps the button.
+- The doctor-alert rules, the Learn cards and the mood check-in wording haven't been reviewed by a clinician yet.
