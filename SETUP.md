@@ -35,7 +35,7 @@ reliable across restarts.
 
 ## Step 4: Connect the app
 Copy your Worker's address (for example `https://aura-reflect.yourname.workers.dev`) and either send it to
-Claude or put it near the top of the script in `index.html`:
+Claude or put it in `js/config.js`:
 ```js
 const REFLECT_URL="https://aura-reflect.yourname.workers.dev";
 ```

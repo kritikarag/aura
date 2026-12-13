@@ -1,0 +1,16 @@
+/* Aura · config.js
+   Settings you fill in after deploying: the AI reflection Worker's address, the community switch, and the Supabase project for optional sync. */
+
+/* ===== Set these two after deploying ===== */
+const REFLECT_URL = ""; // your Cloudflare Worker URL, e.g. "https://aura-reflect.yourname.workers.dev"
+const COMMUNITY = false; // Wall, circles and meetups. Off for now: this version is local-only, nothing reaches other people.
+/* ========================================== */
+
+/* Optional sign-in and encrypted sync across devices (Supabase).
+   Fill in the two values from your Supabase project (Project settings → API). The anon key is meant
+   to be public: row-level security in supabase.sql makes sure each person only reaches their own rows.
+   Journal data is encrypted on the phone with a key made from the person's sync passphrase, so the
+   server (and you) only ever see scrambled text. Leave the URL empty and the sync section stays hidden. */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+const SYNC_GOOGLE = false; // set to true once Google sign-in is switched on in Supabase

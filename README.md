@@ -63,7 +63,7 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 
 ![Architecture](docs/architecture.png)
 
-- **One file, no build step.** The whole app is `index.html` (HTML, CSS and vanilla JavaScript), served by Netlify. Every push to `main` deploys automatically.
+- **No build step.** Plain HTML, CSS and vanilla JavaScript: `index.html`, `css/aura.css` and one small file per feature in `js/`, served by Netlify. Every push to `main` deploys automatically.
 - **Private by design.** Journal entries, My Story, pause plans and body logs are stored only in the browser's `localStorage`. There are no accounts and no analytics.
 - **Only what you choose leaves the phone:** feedback you submit (Netlify Forms); when AI is switched on, a single entry you ask to reflect on, or your check-in answers when you ask for an explanation (sent through a Cloudflare Worker to Cloudflare Workers AI, which doesn't keep or train on it); and, if you turn on sync, your journal encrypted with your own passphrase.
 - **Safety logic runs on the device:** crisis-language checks, doctor-alert rules and Learn suggestions all run locally.
@@ -74,7 +74,10 @@ For details on data storage, each feature's logic, the reflection rules and the 
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole app |
+| `index.html` | The page skeleton; loads the styles and scripts |
+| `css/aura.css` | All styles and colour themes |
+| `js/` | The app, one small file per feature (see `docs/CODE-TOUR.md`) |
+| `js/config.js` | Settings you fill in: Worker address, community switch, Supabase keys |
 | `manifest.webmanifest`, `icons/` | App name, colours and icons for installing Aura |
 | `supabase.sql` | Database setup for optional sync: tables, row-level security, account deletion |
 | `SETUP-SYNC.md` | How to turn on sign-in and sync |
@@ -82,13 +85,16 @@ For details on data storage, each feature's logic, the reflection rules and the 
 | `worker.js` | Cloudflare Worker for AI reflections and check-in explanations: applies limits and the rules, and calls Cloudflare Workers AI (free, no key) or, optionally, Claude |
 | `SETUP.md` | Step-by-step deployment guide |
 | `docs/HOW-IT-WORKS.md` | Technical details |
+| `docs/CODE-TOUR.md` | Where everything is, how to change common things, and the design decisions |
+| `tests/` | End-to-end tests in Python (pytest + Playwright) |
+| `tools/eval_reflections.py` | Checks the AI's reflections against tricky sample entries |
 | `docs/architecture.png` | Architecture diagram |
 | `docs/screenshots/` | App screenshots |
 
 ## Running your own copy
 
-1. Host `index.html` on any static host (Netlify or GitHub Pages).
-2. Optional, for AI reflection: follow `SETUP.md` to deploy `worker.js` on Cloudflare with a Workers AI binding and `ALLOWED_ORIGIN`, then set `REFLECT_URL` at the top of `index.html`.
+1. Host the repository's files on any static host (Netlify or GitHub Pages).
+2. Optional, for AI reflection: follow `SETUP.md` to deploy `worker.js` on Cloudflare with a Workers AI binding and `ALLOWED_ORIGIN`, then set `REFLECT_URL` in `js/config.js`.
 3. Optional, for feedback: on Netlify, turn on **Forms → Form detection** and redeploy.
 
 See [`SETUP.md`](SETUP.md) for full instructions.

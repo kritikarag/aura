@@ -6,12 +6,12 @@ This document explains how the test version of Aura is built: where data lives, 
 
 ## The big picture
 
-- **One file, no build step.** The whole app is `index.html`: plain HTML, CSS and vanilla JavaScript. No framework, no bundler and no server-side code. Netlify serves it as a static file.
+- **No build step.** Plain HTML, CSS and vanilla JavaScript: `index.html` (the page skeleton), `css/aura.css`, and one small file per feature in `js/` (see `CODE-TOUR.md`). No framework, no bundler and no server-side code. Netlify serves it as a static file.
 - **Everything runs on the phone.** Screens, logic, safety checks and storage all run in the tester's browser.
 - **Only two things can ever leave the phone:**
   1. **Feedback**, when a tester chooses to submit the feedback form (sent to Netlify Forms).
   2. **AI reflection** on a single entry, when a tester taps "Reflect" (sent through a Cloudflare Worker to Cloudflare Workers AI). *This is switched off until the Worker is deployed.*
-- **Deployment:** every push to `main` on GitHub triggers an automatic Netlify deploy of `index.html`.
+- **Deployment:** every push to `main` on GitHub triggers an automatic Netlify deploy.
 
 ## Where data lives
 
@@ -110,7 +110,7 @@ Everything stays on the device, so there are three layers of protection, none of
 - Responses appear in Netlify → Forms (and by email, if notifications are on).
 
 ### AI reflection (off until the Worker is deployed)
-- The button only appears when `REFLECT_URL` is set at the top of `index.html`.
+- The button only appears when `REFLECT_URL` is set in `js/config.js`.
 - When it's on, the app sends **one entry**, its prompt and short snippets of up to three recent entries to the Cloudflare Worker in `worker.js`.
 - The **Worker**:
   - uses Cloudflare Workers AI through a built-in binding (`AI`), so there's no API key at all. The default model is Google's Gemma 4 26B (`@cf/google/gemma-4-26b-a4b-it`), chosen because it handles Hindi well and uses little of the free daily allowance. Cloudflare doesn't keep or train on what's sent.
@@ -137,4 +137,4 @@ Everything stays on the device, so there are three layers of protection, none of
 
 ## Deploying your own copy
 
-See [`SETUP.md`](../SETUP.md). In short: host `index.html` on any static host (Netlify, GitHub Pages), optionally deploy `worker.js` on Cloudflare Workers with your own API key, and set `REFLECT_URL` in `index.html`.
+See [`SETUP.md`](../SETUP.md). In short: host the repository's files on any static host (Netlify, GitHub Pages), optionally deploy `worker.js` on Cloudflare Workers with your own API key, and set `REFLECT_URL` in `index.html`.

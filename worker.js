@@ -59,12 +59,15 @@ function cors(env, origin) {
     "Access-Control-Allow-Origin": ok ? origin : "null",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Vary": "Origin",
+    Vary: "Origin",
   };
 }
 
 function json(body, status, headers) {
-  return new Response(JSON.stringify(body), { status, headers: { ...headers, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...headers, "Content-Type": "application/json" },
+  });
 }
 
 // Workers AI models answer in a few shapes; pull the text out of any of them.
@@ -82,7 +85,10 @@ function textOf(res) {
 async function askWorkersAI(env, system, user) {
   const model = env.MODEL || "@cf/google/gemma-4-26b-a4b-it";
   const res = await env.AI.run(model, {
-    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
     max_tokens: 900,
     temperature: 0.4,
   });
@@ -92,19 +98,39 @@ async function askWorkersAI(env, system, user) {
 async function askClaude(env, system, user) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 1200, system, messages: [{ role: "user", content: user }] }),
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": env.ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: env.MODEL || "claude-haiku-5-5",
+      max_tokens: 1200,
+      system,
+      messages: [{ role: "user", content: user }],
+    }),
   });
   if (!r.ok) throw new Error("upstream " + r.status);
   const data = await r.json();
-  return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return (data.content || [])
+    .filter(b => b.type === "text")
+    .map(b => b.text)
+    .join("");
 }
 
 function buildScreen(body) {
   const type = body.type === "gad7" ? "GAD-7 (anxiety symptoms)" : "PHQ-9 (depression symptoms)";
   const score = Math.max(0, Math.min(27, parseInt(body.score, 10) || 0));
   const band = String(body.band || "").slice(0, 40);
-  const items = Array.isArray(body.items) ? body.items.slice(0, 9).map(i => `- ${String(i.q || "").slice(0, 200)}: ${String(i.a || "").slice(0, 40)} (${parseInt(i.v, 10) || 0})`).join("\n") : "";
+  const items = Array.isArray(body.items)
+    ? body.items
+        .slice(0, 9)
+        .map(
+          i =>
+            `- ${String(i.q || "").slice(0, 200)}: ${String(i.a || "").slice(0, 40)} (${parseInt(i.v, 10) || 0})`,
+        )
+        .join("\n")
+    : "";
   const diff = String(body.difficulty || "").slice(0, 60);
   return `Questionnaire: ${type}
 Score: ${score} (band: ${band})
@@ -123,15 +149,22 @@ export default {
     if (origin !== env.ALLOWED_ORIGIN) return json({ error: "origin" }, 403, h);
 
     let body;
-    try { body = await request.json(); } catch { return json({ error: "bad request" }, 400, h); }
-    const lang = body.lang === "Hindi (Devanagari script)" ? "Hindi (Devanagari script)" : "English";
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "bad request" }, 400, h);
+    }
+    const lang =
+      body.lang === "Hindi (Devanagari script)" ? "Hindi (Devanagari script)" : "English";
 
     let system, user;
     if (body.mode === "screen") {
       system = SCREEN_RULES;
       user = `Reply in ${lang}.\n\n${buildScreen(body)}`;
     } else {
-      const entry = String(body.entry || "").slice(0, 4000).trim();
+      const entry = String(body.entry || "")
+        .slice(0, 4000)
+        .trim();
       if (!entry) return json({ error: "empty" }, 400, h);
       const prompt = String(body.prompt || "").slice(0, 300);
       const recent = String(body.recent || "").slice(0, 1200);
@@ -158,7 +191,7 @@ ${entry}`;
       text = useClaude ? await askClaude(env, system, user) : await askWorkersAI(env, system, user);
     } catch (e) {
       // Running out of the free daily allowance shows up as an error from Workers AI.
-      const msg = String(e && e.message || e);
+      const msg = String((e && e.message) || e);
       if (/limit|quota|neuron|429|capacity/i.test(msg)) return json({ error: "limit" }, 429, h);
       return json({ error: "upstream" }, 502, h);
     }

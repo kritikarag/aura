@@ -34,7 +34,7 @@ browser than the installed app.
 
 ## 4. Connect the app
 1. **Project Settings → API:** copy the **Project URL** and the **anon / publishable key**.
-2. Put them at the top of the script in `index.html`:
+2. Put them in `js/config.js`:
    ```js
    const SUPABASE_URL="https://xxxx.supabase.co";
    const SUPABASE_ANON_KEY="eyJ...";
@@ -46,7 +46,7 @@ browser than the installed app.
 1. In Google Cloud Console, create an **OAuth client ID** (Web application) and add
    `https://<your-project>.supabase.co/auth/v1/callback` as an authorised redirect URI.
 2. In Supabase, **Authentication → Sign In / Providers → Google:** turn it on and paste the client ID and secret.
-3. In `index.html`, set `const SYNC_GOOGLE=true;`.
+3. In `js/config.js`, set `const SYNC_GOOGLE = true;`.
 
 ## Things to know
 - **Free projects pause after a week with no activity.** That's fine while testing. Once real people rely
