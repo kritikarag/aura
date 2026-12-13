@@ -1,6 +1,6 @@
 # Aura (test version)
 
-Aura is a private journaling and support web app for people dealing with depression, loneliness, childhood trauma and strained relationships. It works in English and Hindi and runs in any phone browser.
+Aura is a private journaling and support web app for people dealing with depression, loneliness, childhood trauma and strained relationships. It runs in any phone browser, in English for now (a Hindi version is planned).
 
 **Try it:** [aura-test-fs5z.netlify.app](https://aura-test-fs5z.netlify.app)
 
@@ -33,7 +33,6 @@ Many people struggle alone. Therapy is expensive and often taboo, retelling your
 <td align="center"><img src="docs/screenshots/09-support.png" width="200"><br><sub>Support</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/15-hindi.png" width="200"><br><sub>Hindi</sub></td>
 <td align="center"><img src="docs/screenshots/16-feedback.png" width="200"><br><sub>Feedback form</sub></td>
 <td align="center"><img src="docs/screenshots/01-welcome.png" width="200"><br><sub>Welcome screen</sub></td>
 </tr>

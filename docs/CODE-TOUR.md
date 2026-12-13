@@ -27,7 +27,7 @@ anything an earlier one defines.
 |---|---|
 | `js/config.js` | **Settings you fill in:** the Worker address, the community switch, Supabase keys |
 | `js/content.js` | Fixed content: Learn cards, exercises, prompts, story tags, the crisis-language check |
-| `js/strings.js` | All interface text in English and Hindi |
+| `js/strings.js` | All interface text in English and Hindi (Hindi is switched off with `HINDI` in `config.js` for now) |
 | `js/core.js` | Storage (`store`), app state (`lang`, `tab`, `view`), small helpers (`t`, `esc`, `$`, `fmt`, `toast`) |
 | `js/install.js` | Installing as an app, the offline helper, asking the browser to keep data |
 | `js/backup.js` | Backup and restore files, with optional encryption |
@@ -77,13 +77,14 @@ To find what any button does, search `actions.js` for its `data-act` name.
 
 | I want to… | Do this |
 |---|---|
-| Change some wording | Find the key in `strings.js` and edit both `en` and `hi` |
+| Change some wording | Find the key in `strings.js` and edit `en` (and `hi`, for when Hindi returns) |
 | Add a journal prompt | Add it to `PROMPTS.en` and `PROMPTS.hi` in `content.js` |
 | Add a calming exercise | Add an entry to `EX` in `content.js`, then its steps in `openCalm()` in `calm.js` |
 | Change when the doctor card shows | `needsDoctor()` in `body.js` |
 | Change crisis words | The `CRISIS` regular expression at the end of `content.js` |
 | Add a new button | Put `data-act="myThing"` on it, then add `if (a === "myThing") {...}` in `actions.js` |
 | Add a new screen | Write `myScreenHTML()`, set `view = {type:"myScreen"}` from a button, and add it to `render()` in `ui.js` |
+| Bring Hindi back | Rewrite the `hi` strings in natural Hindi, have a native speaker review them, then set `HINDI` to `true` in `config.js` |
 | Turn on AI | Deploy the Worker (`SETUP.md`), then set `REFLECT_URL` in `config.js` |
 | Turn on sync | Follow `SETUP-SYNC.md`, then set the Supabase values in `config.js` |
 

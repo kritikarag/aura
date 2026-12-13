@@ -4,6 +4,10 @@
 /* ===== Set these two after deploying ===== */
 const REFLECT_URL = ""; // your Cloudflare Worker URL, e.g. "https://aura-reflect.yourname.workers.dev"
 const COMMUNITY = false; // Wall, circles and meetups. Off for now: this version is local-only, nothing reaches other people.
+// Hindi is paused: the current translations are too literal. They stay in strings.js so they can be
+// rewritten in natural, spoken Hindi, reviewed by a native speaker, and switched back on here.
+// (The official Hindi PHQ-9 and GAD-7 wording in checkin.js is validated and can be reused as is.)
+const HINDI = false;
 /* ========================================== */
 
 /* Optional sign-in and encrypted sync across devices (Supabase).

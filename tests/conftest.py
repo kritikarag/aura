@@ -112,12 +112,16 @@ def make_phone(browser, app_url):
         p.close()
 
 
-def set_reflect_url(context, url):
-    """Point the app at a (mock) AI Worker by rewriting REFLECT_URL in js/config.js for this test."""
+def patch_config(context, *, reflect_url=None, hindi=None):
+    """Change settings in js/config.js for one test only, e.g. point at a mock AI Worker or turn Hindi on."""
 
     def handle(route):
         response = route.fetch()
-        body = re.sub(r'const REFLECT_URL\s*=\s*"";', f'const REFLECT_URL="{url}";', response.text())
+        body = response.text()
+        if reflect_url is not None:
+            body = re.sub(r'const REFLECT_URL\s*=\s*"";', f'const REFLECT_URL="{reflect_url}";', body)
+        if hindi is not None:
+            body = re.sub(r"const HINDI\s*=\s*\w+;", f"const HINDI = {str(hindi).lower()};", body)
         route.fulfill(response=response, body=body)
 
     context.route("**/js/config.js", handle)

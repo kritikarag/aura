@@ -15,6 +15,7 @@ document.addEventListener("change", e => {
     startScene();
   }
 });
+if (!HINDI) $("langBtn").hidden = true; // Hindi is paused, see HINDI in config.js
 applyPal();
 if (!store.get("welcomed", false)) $("welcome").classList.add("open");
 $("welcomeOk").addEventListener("click", () => {

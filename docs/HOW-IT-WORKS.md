@@ -131,6 +131,7 @@ Everything stays on the device, so there are three layers of protection, none of
 - PHQ-9 and GAD-7 were developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission is required to reproduce, translate, display or distribute them.
 
 ### Themes and language
+- **Hindi is paused.** `HINDI = false` in `js/config.js` hides the language button and keeps the app in English. The Hindi text stays in `strings.js`, but it reads as too literal, so it will be rewritten in natural, spoken Hindi and reviewed by a native speaker before it's switched back on. The official Hindi PHQ-9 and GAD-7 wording is validated and can be reused unchanged.
 - Colours are CSS custom properties using `light-dark()`, so every theme works in light and dark mode. The theme is set with a `data-pal` attribute on `<html>`.
 - Calm screens switch to a cooler, low-saturation palette, and Help now always stays a warm coral.
 - All interface text lives in a `T` object with `en` and `hi` versions. The welcome screen and the article are English-only for now.

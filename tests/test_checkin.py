@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from conftest import set_reflect_url
+from conftest import patch_config
 
 
 def answer_all(phone, phq, gad):
@@ -61,6 +61,7 @@ def test_self_harm_answer_shows_help_immediately(phone):
 
 
 def test_hindi_uses_the_official_wording(phone):
+    patch_config(phone.context, hindi=True)  # Hindi is paused in the app; switch it on for this test
     phone.open(lang="hi")
     start_checkin(phone)
     text = phone.page.inner_text("main")
@@ -85,7 +86,7 @@ def test_ai_explanation_never_sends_the_journal(phone):
         )
 
     worker = "https://mock-worker.test/"
-    set_reflect_url(phone.context, worker)
+    patch_config(phone.context, reflect_url=worker)
     phone.context.route(worker + "**", fake_worker)
     phone.context.route(worker, fake_worker)
 

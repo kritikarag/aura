@@ -43,7 +43,7 @@ const store = {
 //   lang: "en" or "hi"     tab: the bottom tab that's open
 //   view: an open detail screen on top of the tab, e.g. {type:"entry", id} or {type:"screen"}
 //   dict / tts: browser speech-to-text and read-aloud (voice.js); null if the browser has none
-let lang = store.get("lang", "en"),
+let lang = HINDI ? store.get("lang", "en") : "en",
   tab = "today",
   view = null,
   sample = null,

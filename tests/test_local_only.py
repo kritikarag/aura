@@ -31,3 +31,10 @@ def test_send_my_story_never_includes_the_private_layer(make_phone):
     shared = p.page.evaluate("window.__shared.text")
     assert "Grew up far from home." in shared
     assert "SECRET" not in shared
+
+
+def test_hindi_is_paused(phone):
+    phone.page.add_init_script("localStorage.setItem('aura.lang', JSON.stringify('hi'))")
+    phone.open()
+    assert phone.page.locator("#langBtn").is_hidden()
+    assert "Today" in phone.page.inner_text("nav")  # still English, even if Hindi was chosen before
