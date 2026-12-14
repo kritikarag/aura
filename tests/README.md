@@ -29,6 +29,7 @@ All tests should pass in a few minutes. Run them after any change to the app.
 | `test_community_sql.py` | The real database rules on a local Postgres: posting only through the Worker's secret, authors never readable, private crisis posts, anonymous reaction counts, 3 reports hide, moderator tools, bans, daily limits (skipped without Postgres) |
 | `test_worker.py` | Runs `worker_test.mjs`: the Worker with a fake AI and fake Supabase (retry, prompt versions, limits, eval key, every moderation outcome) |
 | `test_eval_checks.py` | The eval's automatic checks catch what they claim to |
+| `test_learn.py` | Reading picked for you: tags, only tags sent, cover cards, the book sheet and its store links, crisis tags, no Worker; export from My Story |
 
 ## How the pieces fit
 

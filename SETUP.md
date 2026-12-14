@@ -31,6 +31,10 @@ In **Settings → Variables and Secrets**, add:
 - Optional: `EVAL_KEY` (Secret), any random password, so `tools/eval_reflections.py` can run its 40
   cases without hitting the per-person limit. Set the same value in your terminal as `EVAL_KEY`.
 
+- Optional, for Learn's book suggestions: `GOOGLE_BOOKS_KEY` (Secret) if Google's free shared quota
+  ever runs short, and `REC_PROVIDER=gemini` plus `GEMINI_API_KEY` (Secret) to use Gemini's free tier
+  for suggestions only (Google may use free-tier inputs to improve its products, so it's off by default).
+
 A reflection uses about 14 of the 10,000 free neurons a day, so `GLOBAL_DAILY` up to about 650 stays
 free. When it's reached, people see "Aura's free reflections are used up for today" and nothing is charged.
 

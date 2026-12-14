@@ -163,4 +163,77 @@ await test("community: banned people are told so", async () => {
   rpcReply = { status: 200, body: { id: "p1", nickname: "Quiet Fern" } };
 });
 
+// ---------- Learn: AI suggestions, verified ----------
+const aiPicks = JSON.stringify({
+  books: [
+    { title: "Self-Compassion", author: "Kristin Neff", why: "Gentler self-talk." },
+    { title: "The Imaginary Book of Calm", author: "Nobody Real", why: "Made up by the model." },
+    { title: "Self-compassion", author: "Kristin Neff", why: "Duplicate." },
+  ],
+  articles: [
+    { title: "Loneliness", url: "https://www.mind.org.uk/loneliness/", why: "Real page." },
+    { title: "Gone", url: "https://www.nhs.uk/does-not-exist/", why: "Broken link." },
+    { title: "Random blog", url: "https://randomblog.example/cure", why: "Not trusted." },
+  ],
+});
+const fetched = [];
+globalThis.fetch = async (url, init = {}) => {
+  url = String(url);
+  fetched.push(url);
+  if (url.startsWith("https://www.googleapis.com/books/")) {
+    const q = decodeURIComponent(url.split("q=")[1]);
+    const items = q.includes("Self-Compassion")
+      ? [
+          {
+            volumeInfo: {
+              title: "Self-Compassion",
+              subtitle: "The Proven Power of Being Kind to Yourself",
+              authors: ["Kristin Neff"],
+              description: "<p>Dr. Kristin Neff shows how to stop beating yourself up.</p>",
+              imageLinks: { thumbnail: "http://books.google.com/cover.jpg&edge=curl" },
+              infoLink: "http://books.google.co.in/books?id=abc",
+              publishedDate: "2011-04-19",
+            },
+          },
+        ]
+      : [{ volumeInfo: { title: "Something Else", authors: ["Someone"], description: "x" } }];
+    return new Response(JSON.stringify({ items }), { status: 200 });
+  }
+  if (url === "https://www.mind.org.uk/loneliness/") return new Response("ok");
+  if (url.startsWith("https://www.nhs.uk/")) return new Response("missing", { status: 404 });
+  throw new Error("unexpected fetch " + url);
+};
+
+await test("learn: only real books and working trusted links come back", async () => {
+  const d = await (await worker.fetch(post({ mode: "recommend", tags: ["loneliness", "self-criticism"] }), env([aiPicks]))).json();
+  assert.equal(d.books.length, 1, "the made-up book and the duplicate are dropped");
+  const b = d.books[0];
+  assert.equal(b.author, "Kristin Neff");
+  assert.match(b.summary, /^Dr\. Kristin Neff/); // the real description, HTML removed
+  assert.equal(b.cover, "https://books.google.com/cover.jpg");
+  assert.match(b.links.amazon, /^https:\/\/www\.amazon\.in\/s\?k=/);
+  assert.match(b.links.goodreads, /^https:\/\/www\.goodreads\.com\/search\?q=/);
+  assert.equal(b.links.google, "https://books.google.co.in/books?id=abc");
+  assert.deepEqual(d.articles.map(a => a.site), ["mind.org.uk"], "broken and untrusted links are dropped");
+  assert.ok(!fetched.some(u => u.includes("randomblog")), "untrusted sites are never even opened");
+  assert.equal(d.prompt, "recommend-v1");
+});
+
+await test("learn: tags that sound like danger get help, not books", async () => {
+  const e = env([aiPicks]);
+  const d = await (await worker.fetch(post({ mode: "recommend", tags: ["I want to die"] }), e)).json();
+  assert.equal(d.crisis, true);
+  assert.equal(e.calls.length, 0);
+});
+
+await test("learn: the same tags are answered from the day's cache", async () => {
+  const store = new Map();
+  const kv = { get: async k => store.get(k) || null, put: async (k, v) => store.set(k, v) };
+  const e = env([aiPicks], { AURA_LIMITS: kv });
+  await worker.fetch(post({ mode: "recommend", tags: ["Grief", "sleep"] }), e);
+  const d = await (await worker.fetch(post({ mode: "recommend", tags: ["sleep", "grief"] }), e)).json();
+  assert.equal(d.cached, true);
+  assert.equal(e.calls.length, 1, "the AI was asked only once");
+});
+
 console.log(`${n} worker tests passed`);

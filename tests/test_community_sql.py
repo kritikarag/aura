@@ -83,8 +83,8 @@ def test_private_crisis_posts_only_for_the_author(db):
 
 def test_reactions_count_without_revealing_who(db):
     pid = publish(db, ALICE, "Rough week")
-    db(f"insert into reactions (post_id, kind) values ('{pid}', 'felt')", who=BOB)
-    db(f"insert into reactions (post_id, kind) values ('{pid}', 'felt')", who=CARA)
+    db(f"insert into reactions (post_id, kind) values ('{pid}', 'hug')", who=BOB)
+    db(f"insert into reactions (post_id, kind) values ('{pid}', 'hug')", who=CARA)
     assert db(f"select n || ',' || mine from post_reactions(array['{pid}']::uuid[])", who=BOB) == "2,true"
     assert db(f"select n || ',' || mine from post_reactions(array['{pid}']::uuid[])", who=ALICE) == "2,false"
     assert db(f"select author from reactions", who=BOB, ok=False).startswith("ERROR")

@@ -22,7 +22,8 @@ function storyHTML() {
     .join("")}</div>
   <div class="card" style="margin:12px 0 0;background:var(--bg)"><div class="row">${s.tags.map(i => `<span class="mood" style="margin:0">${esc(tagList[i])}</span>`).join("")}</div>
   <p class="layer">${esc(s.short) || "<span class='muted'>—</span>"}</p>${layer === "f" && s.fuller ? `<hr style="border:0;border-top:1px solid var(--line)"><p class="layer">${esc(s.fuller)}</p>` : ""}</div>
-  ${s.short ? `<p class="note" style="margin-top:12px">${t("sendStoryP")}</p><div class="row">${navigator.share ? `<button class="primary" data-act="sendStory">${t("sendStory")}</button>` : ""}<button data-act="copyStory">${t("copyStory")}</button></div>` : ""}</div>`;
+  ${s.short ? `<p class="note" style="margin-top:12px">${t("sendStoryP")}</p><div class="row">${navigator.share ? `<button class="primary" data-act="sendStory">${t("sendStory")}</button>` : ""}<button data-act="copyStory">${t("copyStory")}</button></div>` : ""}</div>
+  ${entries().length ? `<div class="card"><h3 style="margin-top:0">${t("storyExH")}</h3><p class="muted" style="margin-top:0">${t("storyExP")}</p><button data-act="export" data-story="1">${t("exOpen")}</button></div>` : ""}`;
 }
 
 function storyText() {

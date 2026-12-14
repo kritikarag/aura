@@ -146,6 +146,30 @@ document.addEventListener("click", ev => {
     view = null;
     return render();
   }
+  // Reading picked for you (learn.js)
+  if (d.rectopic) {
+    const tags = recTags();
+    store.set(
+      "learnTags",
+      tags.includes(d.rectopic)
+        ? tags.filter(x => x !== d.rectopic)
+        : (recAddTag(d.rectopic), recTags()),
+    );
+    return render();
+  }
+  if (d.recdel !== undefined) {
+    store.set(
+      "learnTags",
+      recTags().filter((_, i) => i !== +d.recdel),
+    );
+    return render();
+  }
+  if (d.book !== undefined) return bookSheet(+d.book);
+  if (d.act === "recAdd") {
+    recAddTag($("recTag").value);
+    return render();
+  }
+  if (d.act === "recGo") return recFetch();
   if (d.ltopic !== undefined) {
     learnTopic = d.ltopic || null;
     return render();
@@ -740,7 +764,7 @@ document.addEventListener("click", ev => {
   }
   if (a === "exLib") return exLibSheet();
   // Export for my therapist (export.js)
-  if (a === "export") return openExport();
+  if (a === "export") return openExport(d.story === "1");
   if (a === "exSummary") return exportSummary();
   if (a === "exPdf") return exportPrint(view);
   if (a === "exShare" || a === "exCopy") {
@@ -831,6 +855,14 @@ $("sheet").addEventListener("click", ev => {
   if (ev.target.id === "sheet") closeSheet();
 });
 document.addEventListener("keydown", ev => {
+  // Enter in the "your own tag" box adds the tag
+  if (ev.key === "Enter" && ev.target.id === "recTag") {
+    ev.preventDefault();
+    recAddTag(ev.target.value);
+    render();
+    $("recTag") && $("recTag").focus();
+    return;
+  }
   if (ev.key === "Escape") {
     if ($("calm").classList.contains("open")) closeCalm();
     else closeSheet();

@@ -39,7 +39,7 @@ anything an earlier one defines.
 | `js/reflection.js` | AI reflection on one entry |
 | `js/story.js` | My Story and sending it to someone |
 | `js/export.js` | Export for my therapist: date range, what to include, AI summary, PDF and text |
-| `js/learn.js` | Learn cards, books, the article, suggestions |
+| `js/learn.js` | Learn cards, the article, the books we picked, and "Reading picked for you" (tags → AI suggestions checked by the Worker) |
 | `js/checkin.js` | PHQ-9 and GAD-7 mood check-in |
 | `js/support.js` | The Support tab |
 | `js/pauseplan.js` | The pause plan for anger |

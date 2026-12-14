@@ -46,10 +46,14 @@ create index if not exists replies_post on replies (post_id, created_at);
 create table if not exists reactions (
   post_id uuid not null references posts on delete cascade,
   author uuid not null default auth.uid() references auth.users on delete cascade,
-  kind text not null check (kind in ('felt', 'strength', 'notalone')),
+  kind text not null check (kind in ('hug', 'heart', 'strength', 'grow', 'pray', 'feel')),
   created_at timestamptz not null default now(),
   primary key (post_id, author, kind)
 );
+
+-- If an older version of this file was run before, switch to the emoji reaction kinds.
+alter table reactions drop constraint if exists reactions_kind_check;
+alter table reactions add constraint reactions_kind_check check (kind in ('hug', 'heart', 'strength', 'grow', 'pray', 'feel'));
 
 create table if not exists reports (
   id bigserial primary key,

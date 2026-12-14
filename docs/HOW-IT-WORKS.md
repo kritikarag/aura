@@ -81,6 +81,17 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 - **Save as PDF** fills a hidden `#printArea` and calls the browser's print, where the phone offers "Save as PDF". Print styles hide everything else and use plain black on white. **Share as text** uses the share menu; **Copy** the clipboard.
 - **AI summary (optional):** only on tap, sends the entries in the range (capped at 12,000 characters) and the check-in scores to the Worker's `summary` mode. It writes for a therapist about "the writer", never diagnoses, and flags any entry that mentions danger with its date. It's marked as written by AI.
 
+### Reading picked for you (Learn)
+- People tap topic chips or add their own tags (up to 8, stored in `aura.learnTags`). Only the tags go to the Worker's `recommend` mode, never journal text.
+- **The AI suggests, the code verifies.** The model (prompt `recommend-v1`) suggests about 8 books and 6 articles. The Worker then:
+  - looks up every book on the Google Books API and keeps it only if the title and the author's surname match a real book that has a description. The cover, year and summary shown come from Google Books, not the AI. Duplicates are dropped.
+  - keeps an article only if its link is on a fixed list of trusted sites (WHO, NHS, NIMH, Mind, APA, HelpGuide, Mental Health Foundation, NAMI, Tele-MANAS) and the page actually loads. Untrusted links are never opened.
+  - tells the app how many suggestions were checked, so the screen can say how many were left out.
+- Book cards show the cover, title, author and a one-line summary; tapping opens the full summary, the AI's "why it might help", and links to Amazon.in, Goodreads (search) and Google Books, which open in a new tab.
+- Tags that sound like danger get the help sheet instead of a reading list. Results for the same tags are cached for a day in KV, and requests count toward the daily limits.
+- Goodreads and Amazon can't be used to verify books (Goodreads stopped issuing API keys in 2020; Amazon's book API needs an approved affiliate account), so they're used for links only.
+- The Worker can use Google's Gemini free tier for suggestions only (`REC_PROVIDER=gemini`), off by default because Google may use free-tier inputs to improve its products.
+
 ### Learn
 - Nine research-based cards, an article on expressive writing, and five books, all written in the app.
 - Each card carries its source, a strength-of-evidence label and a journal prompt.
@@ -91,6 +102,7 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 - **Posting:** posts (up to 2,000 characters), replies (600) and a daily status (80) go to the Worker with the person's sign-in token. The Worker checks the sign-in first (so no AI is spent otherwise), refuses phone numbers, emails, links and handles, applies a crisis phrase list the AI can't overrule, then asks the model for one word: ok, crisis, unsafe, unkind (replies only) or unsure.
   - ok → shown; unsure or AI unavailable → held for a moderator; unsafe/unkind/contact → refused, and the typed text stays in the box; crisis → saved as private (only the writer sees it) and the help sheet opens; a reply in crisis isn't saved.
   - It then calls `community_publish()` in Postgres with a secret only the Worker knows, so nobody can skip the check by writing to the database.
+- **Reactions:** six supportive emojis only (🫂 ❤️ 💪 🌱 🙏 🥺), each with a spoken label for screen readers. No laughing or thumbs-down on someone's hard day.
 - **Anonymity:** the database grants no read access to the author column. Everyone sees a random, stable nickname (e.g. "Quiet Fern"). Reaction counts come from `post_reactions()`, which never reveals who reacted.
 - **Reports:** a trigger counts reports; at 3, the post or reply is hidden until a moderator looks. Moderators (the `moderators` table) see a review queue on the Wall with Show it / Remove / Ban, through `mod_queue()`, `mod_set()` and `mod_ban()`.
 - **Limits:** 10 posts and 30 replies per person per day (in Postgres), and AI checks share the Worker's daily total.

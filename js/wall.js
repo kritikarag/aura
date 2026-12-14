@@ -5,10 +5,14 @@
    reported by 3 people is hidden until a moderator looks, and moderators get a review queue here.
    Hidden while COMMUNITY is false in config.js. */
 
+// Supportive reactions only: no laughing or thumbs-down on someone's hard day.
 const REACTS = [
-  ["felt", "rFelt"],
-  ["strength", "rStrength"],
-  ["notalone", "rNotAlone"],
+  ["hug", "🫂", "rHug"],
+  ["heart", "❤️", "rHeart"],
+  ["strength", "💪", "rStrength"],
+  ["grow", "🌱", "rGrow"],
+  ["pray", "🙏", "rPray"],
+  ["feel", "🥺", "rFeel"],
 ];
 const WALL_THEMES = [
   "thFamily",
@@ -145,7 +149,7 @@ function composerCardHTML() {
 }
 
 function reactRowHTML(id, r, small) {
-  return `<div class="row">${REACTS.map(([k, label]) => `<button class="chip${small ? " sm" : ""}" data-react="${id}:${k}" aria-pressed="${!!(r[k] && r[k].mine)}">${t(label)}${r[k] && r[k].n ? " · " + r[k].n : ""}</button>`).join("")}</div>`;
+  return `<div class="row reacts">${REACTS.map(([k, emoji, label]) => `<button class="react${small ? " sm" : ""}" data-react="${id}:${k}" aria-pressed="${!!(r[k] && r[k].mine)}" aria-label="${esc(t(label))}" title="${esc(t(label))}"><span aria-hidden="true">${emoji}</span>${r[k] && r[k].n ? `<small>${r[k].n}</small>` : ""}</button>`).join("")}</div>`;
 }
 
 function postHTML(p, r, isMine, nReplies) {

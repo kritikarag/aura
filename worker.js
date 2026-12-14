@@ -18,6 +18,10 @@
 //   SUPABASE_URL      (Text)   your Supabase project URL
 //   SUPABASE_ANON_KEY (Text)   the anon public key (safe to share; it's in the app too)
 //   COMMUNITY_SECRET  (Secret) the same secret you stored in the community_secret table
+// For book and article suggestions in Learn:
+//   GOOGLE_BOOKS_KEY  (Secret, optional) a Google Books API key; without one, Google's free shared quota is used
+//   REC_PROVIDER      (Text, optional) "gemini" to use Google's Gemini free tier for suggestions only
+//   GEMINI_API_KEY    (Secret, only with REC_PROVIDER=gemini). Note: Google may use free-tier inputs to improve its products.
 // Optional but recommended: bind a KV namespace as AURA_LIMITS so limits survive restarts.
 
 const RULES = `You are the reflection feature of Aura, a private journaling app for people in India dealing with depression, loneliness and difficult relationships. You are a mirror, not a cheerleader and not a friend.
@@ -297,6 +301,204 @@ async function askClaude(env, system, msgs) {
     .join("");
 }
 
+// ---------- book and article suggestions (Learn) ----------
+const RECOMMEND_RULES = `You suggest reading for someone using Aura, a wellbeing journaling app for adults in India. They gave a few topics or tags describing what they're going through.
+Suggest 8 real, published books and 6 articles that could genuinely help with those tags.
+Books: well-known, widely available titles by credible authors (psychologists, doctors, researchers, respected writers). Prefer books available in India. Include a mix of practical self-help and gentler, story-like reads. No books that promote pseudoscience, miracle cures, or giving up treatment. Give the exact title and the main author's full name, as printed on the cover.
+Articles: ONLY pages on these websites: who.int, nhs.uk, nimh.nih.gov, mind.org.uk, apa.org, helpguide.org, mentalhealth.org.uk, nami.org, telemanas.mohfw.gov.in. Give the full URL of a real page you are confident exists.
+For each, "why" is ONE warm sentence (max 25 words) on how it relates to the tags. Never diagnose or name a condition the person didn't mention.
+Return ONLY JSON: {"books":[{"title":"...","author":"...","why":"..."}],"articles":[{"title":"...","url":"https://...","why":"..."}]}`;
+
+const ARTICLE_SITES = [
+  "who.int",
+  "nhs.uk",
+  "nimh.nih.gov",
+  "mind.org.uk",
+  "apa.org",
+  "helpguide.org",
+  "mentalhealth.org.uk",
+  "nami.org",
+  "telemanas.mohfw.gov.in",
+];
+const onTrustedSite = url => {
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === "https:" &&
+      ARTICLE_SITES.some(d => u.hostname === d || u.hostname.endsWith("." + d))
+    );
+  } catch {
+    return false;
+  }
+};
+const norm = x =>
+  String(x || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const stripHtml = x =>
+  String(x || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Is this suggested book real? Look it up on Google Books and only accept a close title + author match.
+async function verifyBook(env, b) {
+  const title = String(b.title || "").slice(0, 120),
+    author = String(b.author || "").slice(0, 80);
+  if (!title || !author) return null;
+  const q = `intitle:${title} inauthor:${author.split(" ").slice(-1)[0]}`;
+  const url =
+    "https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q=" +
+    encodeURIComponent(q) +
+    (env.GOOGLE_BOOKS_KEY ? "&key=" + env.GOOGLE_BOOKS_KEY : "");
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const items = (await r.json()).items || [];
+    const want = norm(title).split(" ").slice(0, 6).join(" ");
+    const last = norm(author).split(" ").slice(-1)[0];
+    const hit = items
+      .map(i => i.volumeInfo || {})
+      .find(
+        v =>
+          (norm(v.title).startsWith(want) || want.startsWith(norm(v.title))) &&
+          (v.authors || []).some(a => norm(a).includes(last)),
+      );
+    if (!hit) return null;
+    const desc = stripHtml(hit.description);
+    if (!desc) return null; // no summary to show: skip rather than invent one
+    const img = hit.imageLinks && (hit.imageLinks.thumbnail || hit.imageLinks.smallThumbnail);
+    const search = encodeURIComponent(`${hit.title} ${(hit.authors || [author])[0]}`);
+    return {
+      title: hit.title + (hit.subtitle ? ": " + hit.subtitle : ""),
+      author: (hit.authors || [author]).join(", "),
+      why: String(b.why || "").slice(0, 220),
+      summary: desc.slice(0, 1200),
+      cover: img ? img.replace(/^http:/, "https:").replace("&edge=curl", "") : null,
+      year: (hit.publishedDate || "").slice(0, 4),
+      links: {
+        amazon: `https://www.amazon.in/s?k=${search}&i=stripbooks`,
+        goodreads: `https://www.goodreads.com/search?q=${search}`,
+        google: (hit.infoLink || hit.canonicalVolumeLink || "").replace(/^http:/, "https:"),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Is this suggested article on a trusted site, and does the page actually load?
+async function verifyArticle(a) {
+  const url = String(a.url || "");
+  if (!onTrustedSite(url)) return null;
+  try {
+    const r = await fetch(url, {
+      method: "GET",
+      redirect: "follow",
+      headers: { "User-Agent": "AuraLinkCheck/1.0" },
+    });
+    if (!r.ok || !onTrustedSite(r.url || url)) return null;
+    return {
+      title: String(a.title || "").slice(0, 160),
+      url: r.url || url,
+      site: new URL(r.url || url).hostname.replace(/^www\./, ""),
+      why: String(a.why || "").slice(0, 220),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function askGemini(env, system, msgs) {
+  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: msgs.map(m => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        })),
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 1500,
+          responseMimeType: "application/json",
+        },
+      }),
+    },
+  );
+  if (!r.ok) throw new Error("upstream " + r.status);
+  const d = await r.json();
+  return ((d.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("");
+}
+
+async function recommend(env, body, h, day, ip) {
+  const tags = (Array.isArray(body.tags) ? body.tags : [])
+    .map(x => String(x).trim().slice(0, 40))
+    .filter(Boolean)
+    .slice(0, 8);
+  if (!tags.length) return json({ error: "empty" }, 400, h);
+  // Tags that sound like danger get help, not a reading list.
+  if (tags.some(x => CRISIS.test(x))) return json({ crisis: true }, 200, h);
+
+  const key = "rec:" + norm(tags.slice().sort().join("|")).slice(0, 200);
+  if (env.AURA_LIMITS) {
+    const hit = await env.AURA_LIMITS.get(key);
+    if (hit) return json({ ...JSON.parse(hit), cached: true }, 200, h);
+  }
+  const global = parseInt(env.GLOBAL_DAILY || "250", 10);
+  const perUser = parseInt(env.PER_USER_DAILY || "10", 10);
+  if (!(await bump(env, `g:${day}`, global)))
+    return json({ error: "limit", scope: "global" }, 429, h);
+  if (!(await bump(env, `r:${day}:${ip}`, perUser)))
+    return json({ error: "limit", scope: "user" }, 429, h);
+
+  const msgs = [{ role: "user", content: "Tags: " + tags.join(", ") }];
+  let text = "";
+  try {
+    if (env.REC_PROVIDER === "gemini" && env.GEMINI_API_KEY)
+      text = await askGemini(env, RECOMMEND_RULES, msgs);
+    else if (env.AI) text = await askWorkersAI(env, RECOMMEND_RULES, msgs);
+    else text = await askClaude(env, RECOMMEND_RULES, msgs);
+  } catch (e) {
+    return json({ error: "upstream" }, 502, h);
+  }
+  const m = String(text).match(/\{[\s\S]*\}/);
+  let out;
+  try {
+    out = JSON.parse(m[0]);
+  } catch {
+    return json({ error: "shape" }, 502, h);
+  }
+  const books = (Array.isArray(out.books) ? out.books : []).slice(0, 10);
+  const arts = (Array.isArray(out.articles) ? out.articles : []).slice(0, 8);
+  const [vb, va] = await Promise.all([
+    Promise.all(books.map(b => verifyBook(env, b))),
+    Promise.all(arts.map(a => verifyArticle(a))),
+  ]);
+  // Drop duplicates (the same book suggested twice under slightly different titles).
+  const seen = new Set();
+  const goodBooks = vb.filter(b => b && !seen.has(norm(b.title)) && seen.add(norm(b.title)));
+  const result = {
+    books: goodBooks,
+    articles: va.filter(Boolean),
+    checked: { books: books.length, articles: arts.length },
+    prompt: "recommend-v1",
+  };
+  if (env.AURA_LIMITS && (result.books.length || result.articles.length))
+    await env.AURA_LIMITS.put(key, JSON.stringify(result), { expirationTtl: 86400 });
+  return json(result, 200, h);
+}
+
 function buildScreen(body) {
   const type = body.type === "gad7" ? "GAD-7 (anxiety symptoms)" : "PHQ-9 (depression symptoms)";
   const score = Math.max(0, Math.min(27, parseInt(body.score, 10) || 0));
@@ -335,6 +537,8 @@ export default {
     }
     const day = new Date().toISOString().slice(0, 10);
     if (body.mode === "community") return community(request, env, body, h, day);
+    if (body.mode === "recommend")
+      return recommend(env, body, h, day, request.headers.get("CF-Connecting-IP") || "unknown");
     const lang =
       body.lang === "Hindi (Devanagari script)" ? "Hindi (Devanagari script)" : "English";
 

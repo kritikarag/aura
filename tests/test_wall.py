@@ -81,10 +81,12 @@ def test_status_and_reactions(wall_phone):
     assert "Your status: heavy day, but I ate" in " ".join(p.page.inner_text("main").split())
     p.page.click("[data-react$=':strength']")
     settle(p)
-    assert "Sending strength · 1" in p.page.inner_text("main")
-    p.page.click("[data-react$=':strength']")
+    btn = "[data-react$=':strength']"
+    assert "".join(p.page.locator(btn).first.inner_text().split()) == "💪1", "count shows beside the emoji"
+    assert p.page.locator(btn).first.get_attribute("aria-label") == "Sending strength", "screen readers hear words"
+    p.page.click(btn)
     settle(p)
-    assert "Sending strength · 1" not in p.page.inner_text("main"), "tapping again takes it back"
+    assert "".join(p.page.locator(btn).first.inner_text().split()) == "💪", "tapping again takes it back"
 
 
 def test_replies_kind_and_unkind(wall_phone):

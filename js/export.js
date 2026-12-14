@@ -16,14 +16,14 @@ const rangeOf = v => [
   new Date(v.to + "T23:59:59.999").getTime(),
 ];
 
-function openExport() {
+function openExport(withStory) {
   const last = store.get("lastExport", null);
   view = {
     type: "export",
     from: isoDay(Date.now() - 13 * DAY),
     to: isoDay(Date.now()),
     quick: "14",
-    inc: { entries: true, checkins: true, body: true, refl: false, story: false },
+    inc: { entries: true, checkins: true, body: true, refl: false, story: !!withStory },
     summary: null,
     last,
   };
