@@ -17,10 +17,10 @@ document.addEventListener("change", e => {
 });
 if (!HINDI) $("langBtn").hidden = true; // Hindi is paused, see HINDI in config.js
 applyPal();
-if (!store.get("welcomed", false)) $("welcome").classList.add("open");
+if (!store.get("welcomed", false)) opening.start(); // first visit: the calm opening (opening.js)
 $("welcomeOk").addEventListener("click", () => {
   store.set("welcomed", true);
-  $("welcome").classList.remove("open");
+  opening.close();
 });
 if (store.get("pin", null)) {
   $("lock").classList.add("open");

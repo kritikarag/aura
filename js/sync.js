@@ -1,7 +1,16 @@
 /* Aura · sync.js
    Optional sign-in and end-to-end encrypted sync through Supabase: passphrase, encryption, three-way merge, and the Settings section. */
 
-const SYNC_SKIP = ["pin", "bkSnooze", "instOff", "lastBackup", "syncBase", "syncPull", "syncAt"];
+const SYNC_SKIP = [
+  "pin",
+  "bkSnooze",
+  "instOff",
+  "lastBackup",
+  "syncBase",
+  "syncPull",
+  "syncAt",
+  "syncSkip",
+];
 let sb = null,
   syncUser = null,
   syncKey = null,
@@ -268,12 +277,17 @@ async function syncSetUser(u) {
   syncUser = u || null;
   if (!u) {
     syncKey = null;
+    wall.data = null;
+    wall.isMod = false;
+    if (tab === "wall" && !view) render();
     return;
   }
   if (prev !== u.id) {
+    wall.data = null; // the Wall reloads for the new account
+    wall.isMod = false;
     syncKey = await keyGet(u.id);
     if (syncKey) syncNow();
-    else if (!syncAsked) {
+    else if (!syncAsked && !store.get("syncSkip", false)) {
       syncAsked = true;
       syncPassSheet();
     }

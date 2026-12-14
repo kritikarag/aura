@@ -38,19 +38,25 @@ anything an earlier one defines.
 | `js/journal.js` | Journal list, writing, viewing and editing entries |
 | `js/reflection.js` | AI reflection on one entry |
 | `js/story.js` | My Story and sending it to someone |
+| `js/export.js` | Export for my therapist: date range, what to include, AI summary, PDF and text |
 | `js/learn.js` | Learn cards, books, the article, suggestions |
 | `js/checkin.js` | PHQ-9 and GAD-7 mood check-in |
 | `js/support.js` | The Support tab |
 | `js/pauseplan.js` | The pause plan for anger |
-| `js/wall.js` | The Wall (hidden while `COMMUNITY` is false) |
+| `js/community.js` | Talking to the community backend (Supabase for reading, the Worker for posting) |
+| `js/wall.js` | The anonymous Wall: posts, statuses, reactions, replies, reports, the moderator queue (hidden while `COMMUNITY` is false) |
 | `js/calm.js` | Calm now exercises, eyes-closed voice, Just watch scenes |
 | `js/feedback.js` | The tester feedback form |
 | `js/voice.js` | Speech-to-text and read-aloud |
 | `js/actions.js` | What every tap does (see below) |
-| `js/main.js` | Start-up: theme, welcome screen, PIN lock, first render, sync |
+| `js/opening.js` | The calm first-visit opening: drifting light, one guided breath, three short screens |
+| `js/main.js` | Start-up: theme, opening, PIN lock, first render, sync |
 | `css/aura.css` | All styles and colour themes |
 | `sw.js` | Offline helper (service worker) |
-| `worker.js` | The Cloudflare Worker for AI |
+| `worker.js` | The Cloudflare Worker: reflections, check-in explanations, export summaries (versioned prompts, checked answers with one retry) and community moderation |
+| `supabase-community.sql` | The community database: tables, who can read and change what, publishing, reports, moderator tools |
+| `tools/eval_reflections.py` | Scores reflections on 40 tricky made-up entries; compares prompt versions |
+| `.github/workflows/tests.yml` | Runs the tests on GitHub after every push |
 
 ## The one pattern to understand: render and data-act
 

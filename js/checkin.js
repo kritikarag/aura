@@ -199,7 +199,7 @@ async function screenExplain() {
         }),
       });
       if (resp.status === 429) {
-        box.innerHTML = `<p class="muted">${t("reflectLimit")}</p>`;
+        box.innerHTML = `<p class="muted">${await limitMsg(resp)}</p>`;
         return;
       }
       if (!resp.ok) throw 0;

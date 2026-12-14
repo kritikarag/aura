@@ -11,6 +11,23 @@ document.addEventListener("click", ev => {
   if (!b) return;
   const d = b.dataset;
   if (b.id === "helpBtn") return crisisSheet();
+  // The Wall's own buttons are handled in wall.js
+  const WALL_KEYS = [
+    "wfilter",
+    "cmwant",
+    "cmtheme",
+    "react",
+    "replies",
+    "cmreport",
+    "cmreason",
+    "cmdel",
+    "mod",
+    "cmreply",
+  ];
+  if (WALL_KEYS.some(k => k in d) || ["cmRetry", "cmPost", "cmStatus"].includes(d.act)) {
+    wallTap(b);
+    return;
+  }
   if (d.calm) return openCalm(d.calm);
   if (d.fav) {
     toggleFav(d.fav);
@@ -31,6 +48,15 @@ document.addEventListener("click", ev => {
       if (w) w.hidden = !(+n > 0);
     }
     return;
+  }
+  if (d.exq && view && view.type === "export") {
+    // quick date ranges: last 14 days, last 30 days, since the last export
+    const days = { 14: 13, 30: 29 }[d.exq];
+    view.from = d.exq === "last" ? view.last : isoDay(Date.now() - days * DAY);
+    view.to = isoDay(Date.now());
+    view.quick = d.exq;
+    view.summary = null;
+    return render();
   }
   if (d.scd && view && view.type === "screen") {
     const [k, n] = d.scd.split(":");
@@ -160,58 +186,9 @@ document.addEventListener("click", ev => {
     store.set("waitlist", w);
     return render();
   }
-  if (d.reply) {
-    replyOpen = replyOpen === d.reply ? null : d.reply;
-    render();
-    const r = $("repTxt");
-    if (r) r.focus();
-    return;
-  }
-  if (d.sendreply) {
-    const txt = $("repTxt").value.trim();
-    if (!txt) return;
-    if (/(\d[\s-]?){7,}|https?:|www\.|@\w{2,}|instagram|insta |snapchat|whatsapp/i.test(txt))
-      return toast(t("blocked"));
-    if (CRISIS.test(txt)) {
-      gentleSheet();
-    }
-    const r = store.get("replies", {});
-    (r[d.sendreply] = r[d.sendreply] || []).push({ text: txt, been: $("repBeen").checked });
-    store.set("replies", r);
-    replyOpen = null;
-    return render();
-  }
-  if (d.ask) {
-    return openSheet(
-      `<h2>${t("askH")}</h2><p>${t("askP")}</p><div class="row"><button class="primary" data-asksend="${d.ask}">${t("askSend")}</button><button data-act="closeSheet">${t("cancel")}</button></div><p class="note" style="margin-top:12px">${t("protoWall")}</p>`,
-    );
-  }
-  if (d.asksend) {
-    const a = store.get("asks", {});
-    a[d.asksend] = true;
-    store.set("asks", a);
-    closeSheet();
-    return render();
-  }
-  if (d.group) {
-    const g = store.get("groups", {});
-    g[d.group] = true;
-    store.set("groups", g);
-    return render();
-  }
   if (d.ppdo !== undefined) {
     b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
     return;
-  }
-  if (d.wtheme !== undefined) {
-    wallTheme = d.wtheme === "" ? null : d.wtheme;
-    return render();
-  }
-  if (d.felt) {
-    const f = store.get("felt", {});
-    f[d.felt] = !f[d.felt];
-    store.set("felt", f);
-    return render();
   }
   if (d.setlang) {
     lang = d.setlang;
@@ -311,6 +288,34 @@ document.addEventListener("click", ev => {
     return;
   }
   if (a === "reflect") return reflect(view.id);
+  if (a === "share" && view.shareSel === "wall") {
+    const x = entries().find(e => e.id === view.id),
+      id = view.id,
+      want = view.want ?? x.want ?? 0;
+    if (!syncUser && !window.__AURA_COMMUNITY) {
+      tab = "wall";
+      view = null;
+      render();
+      return toast(t("cmSignin"));
+    }
+    b.disabled = true;
+    b.textContent = t("cmChecking");
+    cm.publish({ action: "post", text: x.text.slice(0, 2000), want })
+      .catch(() => ({ ok: false, reason: "error" }))
+      .then(res => {
+        if (publishResult(res, "post") === true)
+          update(id, e => {
+            e.share = "wall";
+            e.want = want;
+            e.postId = res.id;
+            e.postStatus = res.status;
+          });
+        if (view && view.id === id) view.shareSel = null;
+        wall.data = null;
+        render();
+      });
+    return;
+  }
   if (a === "share") {
     const c = $("tmr");
     const tm = c ? c.checked : false;
@@ -329,7 +334,12 @@ document.addEventListener("click", ev => {
     return toast(sel === "wall" ? (tm ? t("scheduled") : t("shared")) : t("circleNote"));
   }
   if (a === "unshare") {
+    const x = entries().find(e => e.id === view.id);
+    if (x.postId) cm.remove("post", x.postId).catch(() => {}); // take the post off the Wall
+    wall.data = null;
     update(view.id, e => {
+      delete e.postId;
+      delete e.postStatus;
       e.share = "private";
       e.tomorrow = false;
     });
@@ -351,7 +361,10 @@ document.addEventListener("click", ev => {
           .catch(() => toast("—"));
   }
   if (a === "syncEmail") {
-    const em = ($("syncEmail").value || "").trim();
+    // Signing in from the Wall is for the community only: don't ask for a sync passphrase.
+    if (d.from === "wall") store.set("syncSkip", true);
+    else store.del("syncSkip");
+    const em = ($(d.from === "wall" ? "cmEmail" : "syncEmail").value || "").trim();
     if (!/^\S+@\S+\.\S+$/.test(em)) return toast(t("syncEmailBad"));
     syncEmailAddr = em;
     getSb()
@@ -392,7 +405,10 @@ document.addEventListener("click", ev => {
     );
     return;
   }
-  if (a === "syncPass") return syncPassSheet();
+  if (a === "syncPass") {
+    store.del("syncSkip");
+    return syncPassSheet();
+  }
   if (a === "syncCreate") {
     const p1 = $("sp1").value,
       p2 = $("sp2").value;
@@ -404,14 +420,12 @@ document.addEventListener("click", ev => {
         key = await syncDerive(p1, salt),
         chk = await seal(key, "check", "aura-ok");
       const c = await getSb();
-      const { error } = await c
-        .from("vaults")
-        .insert({
-          user_id: syncUser.id,
-          salt: toB64(salt),
-          check_iv: chk.iv,
-          check_data: chk.data,
-        });
+      const { error } = await c.from("vaults").insert({
+        user_id: syncUser.id,
+        salt: toB64(salt),
+        check_iv: chk.iv,
+        check_data: chk.data,
+      });
       if (error) throw error;
       await syncUseKey(key);
     })()
@@ -725,6 +739,20 @@ document.addEventListener("click", ev => {
     return afterCheck();
   }
   if (a === "exLib") return exLibSheet();
+  // Export for my therapist (export.js)
+  if (a === "export") return openExport();
+  if (a === "exSummary") return exportSummary();
+  if (a === "exPdf") return exportPrint(view);
+  if (a === "exShare" || a === "exCopy") {
+    const txt = exportText(view);
+    store.set("lastExport", isoDay(Date.now()));
+    if (a === "exShare") return sendText(txt);
+    navigator.clipboard
+      .writeText(txt)
+      .then(() => toast(t("copied")))
+      .catch(() => {});
+    return;
+  }
   if (a === "docSum") return docSummary();
   if (a === "sumCopy") {
     navigator.clipboard
@@ -774,6 +802,21 @@ document.addEventListener("click", ev => {
   }
 });
 document.addEventListener("change", ev => {
+  // Export: tick boxes and the From / To dates
+  if (view && view.type === "export") {
+    const el = ev.target;
+    if (el.matches("[data-exinc]")) {
+      view.inc[el.dataset.exinc] = el.checked;
+      return render();
+    }
+    if ((el.id === "exFrom" || el.id === "exTo") && el.value) {
+      view[el.id === "exFrom" ? "from" : "to"] = el.value;
+      if (view.from > view.to) view.to = view.from;
+      view.quick = null;
+      view.summary = null; // a summary belongs to the old range
+      return render();
+    }
+  }
   if (ev.target.matches("[data-learnsug]")) {
     store.set("learnSuggest", ev.target.checked);
     return;

@@ -1,6 +1,15 @@
 /* Aura · reflection.js
    AI reflection on one entry: sends it to the Worker (only when asked) and shows the reply. */
 
+// Which "limit reached" message to show: just this person's daily limit, or everyone's free allowance.
+async function limitMsg(resp) {
+  try {
+    return (await resp.json()).scope === "global" ? t("reflectLimitAll") : t("reflectLimit");
+  } catch (e) {
+    return t("reflectLimit");
+  }
+}
+
 function reflHTML(r) {
   if (r.raw) return `<p style="white-space:pre-wrap">${esc(r.raw)}</p>`;
   return `<div class="row" style="justify-content:flex-end"><button class="chip" id="spkBtn" data-act="listen" ${tts ? "" : "hidden"}>${t("listen")}</button></div><h3>${t("hear")}</h3><p>${esc(r.hear)}</p><h3>${t("angle")}</h3><p>${esc(r.angle)}</p>${r.yourPart ? `<h3>${t("yourPart")}</h3><p>${esc(r.yourPart)}</p>` : ""}<h3>${t("step")}</h3><p>${esc(r.step)}</p>`;
@@ -34,7 +43,7 @@ async function reflect(id) {
       }),
     });
     if (resp.status === 429) {
-      box.innerHTML = `<p class="muted">${t("reflectLimit")}</p>`;
+      box.innerHTML = `<p class="muted">${await limitMsg(resp)}</p>`;
       return;
     }
     if (!resp.ok) throw new Error("bad");
@@ -47,6 +56,7 @@ async function reflect(id) {
     } catch (e) {
       r = { raw: res.text };
     }
+    r.v = { prompt: res.prompt || "", model: res.model || "" }; // which prompt and model wrote this
     const list = entries();
     const e = list.find(e => e.id === id);
     e.reflection = r;

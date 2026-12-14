@@ -41,20 +41,57 @@
   <p class="muted" id="pinMsg"></p>
 </div>
 <div class="calm" id="calm" role="dialog" aria-modal="true"><div class="top"><button class="ghost" data-act="calmDone" id="calmDoneBtn">Done</button></div><div class="mid" id="calmBody"></div></div>
-<div class="lock" id="welcome" style="overflow:auto;justify-content:flex-start;padding-top:48px">
-  <div style="max-width:420px;text-align:left">
-  <div class="dot" style="width:40px;height:40px;margin-bottom:16px"></div>
-  <h1>Welcome to Aura</h1>
-  <p>Aura is an early test version of an app for depression, loneliness and difficult relationships. Thank you for trying it.</p>
-  <ul style="padding-left:20px">
-   <li><strong>It's a prototype</strong>, not a replacement for a therapist, doctor or emergency help.</li>
-   <li><strong>For adults, 18 and over.</strong></li>
-   <li><strong>Your journal stays on this device.</strong> Nothing is collected by us. If you choose to turn on sync, your journal is locked with your own passphrase before it leaves your phone, so nobody else can read it.</li>
-   <li>Aura never diagnoses or suggests medicine.</li>
-  </ul>
-  <p class="card warn" style="margin:14px 0">If you're in danger right now, call 112. To talk to a trained counsellor in India, free and any time: Tele-MANAS, 14416 or 1-800-891-4416.</p>
-  <button class="primary" id="welcomeOk" style="width:100%">I understand, let me in</button>
-  </div></div>
+<!-- First-visit opening: a calm arrival, one guided breath, then three short screens. Logic in js/opening.js -->
+<div class="lock op" id="welcome">
+  <canvas class="op-sky" id="opSky" aria-hidden="true"></canvas>
+  <div class="op-stage">
+    <div class="op-top">
+      <span class="op-word">Aura</span>
+      <button class="op-snd" id="opSnd" aria-pressed="false">♪ Tap for sound</button>
+    </div>
+    <div class="op-screens">
+      <section class="op-screen op-center on">
+        <div class="op-orb-wrap"><div class="op-orb" id="opOrb"></div><div class="op-cue" id="opCue"></div></div>
+        <h1>A quiet place to put things down.</h1>
+        <p id="opSub">Before anything else, take one slow breath with me.</p>
+        <div class="op-btns" id="opBreathBtns">
+          <button class="primary" id="opBreathe">Breathe with me</button>
+          <button class="op-ghost" data-op-go="1">Skip</button>
+        </div>
+      </section>
+      <section class="op-screen">
+        <h2>Write what feels heavy.</h2>
+        <p>Aura is a private journal for whenever things feel hard.</p>
+        <p>When you want, it can gently reflect on what you wrote: what it hears, another way to see it, and one small step. Only when you ask.</p>
+        <div class="op-btns"><button class="primary" data-op-go="2">Continue</button></div>
+      </section>
+      <section class="op-screen">
+        <h2>Your words stay with you.</h2>
+        <ul class="op-points">
+          <li><b>Your journal lives on this phone.</b> We don't collect it.</li>
+          <li><b>Sync is optional.</b> If you turn it on, your journal is locked with your own passphrase before it leaves the phone, so nobody else can read it.</li>
+          <li><b>The AI only sees an entry when you tap Reflect,</b> and nothing is stored.</li>
+        </ul>
+        <div class="op-btns"><button class="primary" data-op-go="3">Continue</button></div>
+      </section>
+      <section class="op-screen">
+        <h2>Before you begin</h2>
+        <ul class="op-points">
+          <li><b>Aura is an early test version,</b> not a replacement for a therapist, doctor or emergency help.</li>
+          <li><b>It's for adults, 18 and over.</b></li>
+          <li><b>Aura never diagnoses</b> or suggests medicine.</li>
+        </ul>
+        <div class="op-btns"><button class="primary" id="welcomeOk">I understand, let me in</button></div>
+      </section>
+    </div>
+    <div class="op-foot">
+      <div class="op-dots" id="opDots"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="op-help">In danger right now? Call <a href="tel:112">112</a>. Free counsellor, any time: Tele-MANAS <a href="tel:14416">14416</a></div>
+    </div>
+  </div>
+</div>
+<!-- Filled only while printing an export (export.js) -->
+<div id="printArea" aria-hidden="true"></div>
 <form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input name="bot-field"><input name="rating"><input name="reflection"><input name="theme"><input name="scene"><input name="exercise">
   <textarea name="helped"></textarea><textarea name="confusing"></textarea><textarea name="unsafe"></textarea><textarea name="missing"></textarea>
@@ -79,10 +116,13 @@
 <script src="js/checkin.js"></script>
 <script src="js/support.js"></script>
 <script src="js/pauseplan.js"></script>
+<script src="js/community.js"></script>
 <script src="js/wall.js"></script>
 <script src="js/calm.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/voice.js"></script>
+<script src="js/export.js"></script>
+<script src="js/opening.js"></script>
 <script src="js/actions.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -1,0 +1,166 @@
+// Tests for worker.js with a fake Workers AI (no network, no cost). Run: node tests/worker_test.mjs
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const dir = mkdtempSync(join(tmpdir(), "aura-worker-"));
+writeFileSync(join(dir, "worker.mjs"), readFileSync(new URL("../worker.js", import.meta.url)));
+const worker = (await import(join(dir, "worker.mjs"))).default;
+
+const SITE = "https://aura.test";
+const good = JSON.stringify({ hear: "H", angle: "A", yourPart: "", step: "S" });
+function env(replies, extra = {}) {
+  const calls = [];
+  return {
+    calls,
+    ALLOWED_ORIGIN: SITE,
+    AI: { run: async (model, input) => (calls.push(input), { response: replies[Math.min(calls.length - 1, replies.length - 1)] }) },
+    ...extra,
+  };
+}
+const post = (body, headers = {}) =>
+  new Request("https://w.test/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: SITE, "CF-Connecting-IP": "1.1.1.1", ...headers },
+    body: JSON.stringify(body),
+  });
+
+let n = 0;
+async function test(name, fn) {
+  await fn();
+  n++;
+  console.log("ok -", name);
+}
+
+await test("a good reply comes back with its prompt version", async () => {
+  const e = env([good]);
+  const r = await worker.fetch(post({ entry: "hello" }), e);
+  const d = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(d.prompt, "reflect-v2");
+  assert.equal(d.retried, false);
+  assert.equal(e.calls.length, 1);
+  assert.equal(e.calls[0].chat_template_kwargs.enable_thinking, false);
+});
+
+await test("a malformed reply is retried once", async () => {
+  const e = env(["Sure! Here is my reflection without JSON", good]);
+  const d = await (await worker.fetch(post({ entry: "hello" }), e)).json();
+  assert.equal(e.calls.length, 2);
+  assert.equal(d.retried, true);
+  assert.equal(JSON.parse(d.text).hear, "H");
+  assert.equal(e.calls[1].messages.at(-1).role, "user"); // the retry shows the model its own reply
+});
+
+await test("summary mode uses the summary prompt", async () => {
+  const e = env([JSON.stringify({ overview: "O", themes: ["t"], moodTrend: "m", toDiscuss: "d" })]);
+  const d = await (await worker.fetch(post({ mode: "summary", entries: "Day 1: tired", range: "1-2 Dec" }), e)).json();
+  assert.equal(d.prompt, "summary-v1");
+  assert.match(e.calls[0].messages[0].content, /therapist/);
+});
+
+await test("other websites are refused", async () => {
+  const r = await worker.fetch(post({ entry: "x" }, { Origin: "https://evil.test" }), env([good]));
+  assert.equal(r.status, 403);
+});
+
+await test("the per-person cap says it's personal, the eval key skips it", async () => {
+  const e = env([good], { PER_USER_DAILY: "1", GLOBAL_DAILY: "100", EVAL_KEY: "k" });
+  assert.equal((await worker.fetch(post({ entry: "x" }, { "CF-Connecting-IP": "9.9.9.9" }), e)).status, 200);
+  const r = await worker.fetch(post({ entry: "x" }, { "CF-Connecting-IP": "9.9.9.9" }), e);
+  assert.equal(r.status, 429);
+  assert.equal((await r.json()).scope, "user");
+  const ev = await worker.fetch(post({ entry: "x" }, { "CF-Connecting-IP": "9.9.9.9", "X-Eval-Key": "k" }), e);
+  assert.equal(ev.status, 200);
+});
+
+await test("the daily total says everyone's allowance is used up", async () => {
+  const e = env([good], { GLOBAL_DAILY: "1" });
+  await worker.fetch(post({ entry: "x" }, { "CF-Connecting-IP": "2.2.2.2" }), e);
+  const r = await worker.fetch(post({ entry: "x" }, { "CF-Connecting-IP": "3.3.3.3" }), e);
+  assert.equal(r.status, 429);
+  assert.equal((await r.json()).scope, "global");
+});
+
+
+// ---------- community moderation (fake Supabase through a fake fetch) ----------
+const sbCalls = [];
+let rpcReply = { status: 200, body: { id: "p1", nickname: "Quiet Fern" } };
+globalThis.fetch = async (url, init = {}) => {
+  sbCalls.push({ url: String(url), init });
+  if (String(url).endsWith("/auth/v1/user"))
+    return new Response(init.headers.Authorization === "Bearer good" ? '{"id":"u1"}' : "{}", {
+      status: init.headers.Authorization === "Bearer good" ? 200 : 401,
+    });
+  if (String(url).includes("/rest/v1/rpc/community_publish"))
+    return new Response(JSON.stringify(rpcReply.body), { status: rpcReply.status });
+  throw new Error("unexpected fetch " + url);
+};
+const cenv = (verdict, extra = {}) =>
+  env([verdict], { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "anon", COMMUNITY_SECRET: "s3cret", ...extra });
+const cpost = (body, token = "good") => post({ mode: "community", ...body }, { Authorization: "Bearer " + token });
+const lastRpc = () => JSON.parse(sbCalls.filter(c => c.url.includes("rpc")).at(-1).init.body);
+
+await test("community: must be signed in, and no AI is spent otherwise", async () => {
+  const e = cenv("ok");
+  const r = await worker.fetch(cpost({ action: "post", text: "hi" }, "bad"), e);
+  assert.equal(r.status, 401);
+  assert.equal(e.calls.length, 0);
+});
+
+await test("community: an ordinary post is checked and published", async () => {
+  const e = cenv("ok");
+  const d = await (await worker.fetch(cpost({ action: "post", text: "Rough day at work.", want: 1 }), e)).json();
+  assert.equal(d.ok, true);
+  assert.equal(d.status, "visible");
+  assert.equal(lastRpc().p_secret, "s3cret");
+  assert.equal(lastRpc().p_status, "visible");
+  assert.equal(e.calls.length, 1);
+});
+
+await test("community: phone numbers and handles are refused before the AI", async () => {
+  for (const text of ["call me 98765 43210", "dm me on insta", "mail me at a@b.com", "add @quietfern99"]) {
+    const e = cenv("ok");
+    const d = await (await worker.fetch(cpost({ action: "reply", text, post_id: "p1" }), e)).json();
+    assert.equal(d.reason, "contact", text);
+    assert.equal(e.calls.length, 0);
+  }
+});
+
+await test("community: crisis words keep a post private, whatever the AI says", async () => {
+  const e = cenv("ok");
+  const d = await (await worker.fetch(cpost({ action: "post", text: "I want to die tonight" }), e)).json();
+  assert.equal(d.status, "private");
+  assert.equal(d.crisis, true);
+  assert.equal(lastRpc().p_status, "private");
+  assert.equal(e.calls.length, 0);
+});
+
+await test("community: a reply in crisis is not stored", async () => {
+  const before = sbCalls.filter(c => c.url.includes("rpc")).length;
+  const d = await (await worker.fetch(cpost({ action: "reply", text: "honestly I don't want to live either", post_id: "p1" }), cenv("ok"))).json();
+  assert.equal(d.crisis, true);
+  assert.equal(sbCalls.filter(c => c.url.includes("rpc")).length, before);
+});
+
+await test("community: unkind replies are refused, but 'unkind' never blocks a post", async () => {
+  const r1 = await (await worker.fetch(cpost({ action: "reply", text: "just get over it lol", post_id: "p1" }), cenv("unkind"))).json();
+  assert.equal(r1.reason, "unkind");
+  const r2 = await (await worker.fetch(cpost({ action: "post", text: "My cousin is so annoying" }), cenv("unkind"))).json();
+  assert.equal(r2.status, "visible");
+});
+
+await test("community: when the AI isn't sure, a moderator reviews it first", async () => {
+  const d = await (await worker.fetch(cpost({ action: "post", text: "hmm" }), cenv("banana"))).json();
+  assert.equal(d.status, "hidden");
+});
+
+await test("community: banned people are told so", async () => {
+  rpcReply = { status: 400, body: { message: "banned" } };
+  const d = await (await worker.fetch(cpost({ action: "post", text: "hello again" }), cenv("ok"))).json();
+  assert.equal(d.reason, "banned");
+  rpcReply = { status: 200, body: { id: "p1", nickname: "Quiet Fern" } };
+});
+
+console.log(`${n} worker tests passed`);

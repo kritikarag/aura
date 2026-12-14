@@ -4,13 +4,16 @@
 function journalHTML() {
   const e = entries().slice().reverse();
   return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">${t("entries")}</h1><button class="primary" data-act="new">${t("newEntry")}</button></div>
+  ${e.length ? `<p style="margin:-4px 0 14px"><button class="ghost" data-act="export" style="padding-left:0">${t("exOpen")}</button></p>` : ""}
   ${e.length ? e.map(x => `<button class="card entry" data-open="${x.id}"><small>${fmt(x.ts)}${x.mood != null ? `<span class="mood">${t("moods")[x.mood]}</span>` : ""}${x.voice ? ` · ${t("voiceTag")}` : ""}${x.share && x.share !== "private" ? ` · ${shareLabel(x)}` : ""}</small>${x.prompt ? `<strong>${esc(x.prompt)}</strong><br>` : ""}${esc(x.text.slice(0, 140))}${x.text.length > 140 ? "…" : ""}</button>`).join("") : `<div class="card"><p class="muted">${t("noEntries")}</p></div>`}`;
 }
 function shareLabel(x) {
   return x.share === "wall"
-    ? x.tomorrow && Date.now() < x.shareAt
-      ? t("scheduled")
-      : t("shared")
+    ? x.postStatus === "private"
+      ? t("cmOnlyYou")
+      : x.postStatus === "hidden"
+        ? t("cmReview")
+        : t("shared")
     : x.share === "circle"
       ? t("circle")
       : "";
@@ -38,7 +41,7 @@ function composerHTML(draft) {
 }
 function findNames(text) {
   const out = new Set(),
-    re = /(^|[^.!?\n]\s)([A-Z][a-z]{2,})/g;
+    re = /([^.!?\n]\s)([A-Z][a-z]{2,})/g; // a capitalised word mid-sentence (not the first word)
   let m;
   const skip =
     /^(The|This|That|They|Then|There|What|When|Why|How|And|But|Not|Just|Today|Tomorrow|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|English|Hindi|God|Mom|Dad|Maa|Papa)$/;
@@ -85,7 +88,7 @@ function entryHTML(id) {
      ["circle", t("circle")],
      ["trusted", t("trusted")],
    ]
-     .filter(([k]) => COMMUNITY || k === "private" || k === "trusted")
+     .filter(([k]) => (k === "wall" ? cm.ready() : k === "circle" ? CIRCLES : true))
      .map(
        ([k, l]) =>
          `<button class="chip" data-share="${k}" aria-pressed="${(view.shareSel || sh) === k}">${l}</button>`,
@@ -110,7 +113,7 @@ function shareOptsHTML(x, names) {
   const want = view.want ?? x.want ?? 0;
   const isShared = x.share === sel;
   return `${nameWarn}<label>${t("want")}</label><div class="row">${[0, 1, 2].map(i => `<button class="chip" data-want="${i}" aria-pressed="${want === i}">${t("want" + i)}</button>`).join("")}</div>
-   ${sel === "wall" ? `<label style="font-weight:400;display:flex;gap:10px;align-items:center"><input type="checkbox" id="tmr" style="width:22px;height:22px" ${(view.tomorrow ?? x.tomorrow) ? "checked" : ""}> ${t("tomorrow")}</label>` : `<p class="muted">${t("circleNote")}</p>`}
+   ${sel === "wall" ? `<p class="note">${t("cmEntryNote")}</p>` : `<p class="muted">${t("circleNote")}</p>`}
    <div class="row" style="margin-top:10px"><button class="primary" data-act="share">${t("shareBtn")}</button>${isShared ? `<button data-act="unshare">${t("unshare")}</button>` : ""}</div>
    ${isShared ? `<p class="muted">${shareLabel(x)}</p>` : ""}`;
 }

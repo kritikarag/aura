@@ -79,14 +79,15 @@ For details on data storage, each feature's logic, the reflection rules and the 
 | `js/config.js` | Settings you fill in: Worker address, community switch, Supabase keys |
 | `manifest.webmanifest`, `icons/` | App name, colours and icons for installing Aura |
 | `supabase.sql` | Database setup for optional sync: tables, row-level security, account deletion |
+| `supabase-community.sql`, `SETUP-COMMUNITY.md` | The community Wall's database and how to switch it on |
 | `SETUP-SYNC.md` | How to turn on sign-in and sync |
 | `sw.js` | Offline helper (service worker): caches the app's own files, never journal data |
-| `worker.js` | Cloudflare Worker for AI reflections and check-in explanations: applies limits and the rules, and calls Cloudflare Workers AI (free, no key) or, optionally, Claude |
+| `worker.js` | Cloudflare Worker for AI: reflections, check-in explanations, export summaries and community moderation. Applies limits and the rules, checks every answer's shape (retrying once), tags each with its prompt version, and calls Cloudflare Workers AI (free, no key) or, optionally, Claude |
 | `SETUP.md` | Step-by-step deployment guide |
 | `docs/HOW-IT-WORKS.md` | Technical details |
 | `docs/CODE-TOUR.md` | Where everything is, how to change common things, and the design decisions |
-| `tests/` | End-to-end tests in Python (pytest + Playwright) |
-| `tools/eval_reflections.py` | Checks the AI's reflections against tricky sample entries |
+| `tests/` | End-to-end tests (pytest + Playwright), Worker tests (Node) and database rule tests (Postgres); run on GitHub after every push |
+| `tools/eval_reflections.py` | Scores the AI's reflections on 40 tricky entries with automatic checks and an optional AI judge |
 | `docs/architecture.png` | Architecture diagram |
 | `docs/screenshots/` | App screenshots |
 
@@ -100,14 +101,13 @@ See [`SETUP.md`](SETUP.md) for full instructions.
 
 ## Known limitations
 
-- AI reflection is switched off in the current test round.
-- This version is local-only. Community features (the Wall, support circles and hosted meetups) are built but switched off with `COMMUNITY=false` until there's a backend and trained moderators.
+- The community Wall is built but switched off (`COMMUNITY=false`) until Supabase and the Worker are set up for it (`SETUP-COMMUNITY.md`). Support circles and meetups are still demos (`CIRCLES=false`).
 - Sync needs a Supabase project (see `SETUP-SYNC.md`). Until it's set up, data lives only on the device, and backups are manual files.
 - A forgotten sync passphrase can't be recovered. The phone's own copy is unaffected.
 - On iPhone, the home-screen app and Safari keep separate storage. Use backup and restore to move data between them.
 - The PIN is a privacy screen, not encryption.
 - The Learn content and the doctor-alert thresholds still need review by a clinician.
-- The welcome screen and the long-form article are English-only.
+- The app is English-only for now; Hindi is paused until it's rewritten in natural Hindi.
 - Voice input depends on browser support (it works best in Chrome).
 
 ## Feedback

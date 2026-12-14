@@ -74,15 +74,29 @@ All personal data is stored in the browser's `localStorage`, under keys prefixed
 - A small form saved to `aura.pp`. When opened, it shows the tester's warning signs, their chosen actions (Breathe and 5-4-3-2-1 start straight away) and their own line in large text.
 
 ### My Story
-- Three layers: **short**, **fuller** and **private**. The "preview what a listener sees" panel shows exactly what each sharing level would reveal. The private layer is never shown to anyone.
+- Three layers: **short**, **fuller** and **private**. The "preview what they'll see" panel shows exactly what each sharing level would reveal. The private layer is never shown to anyone.
+
+### Export for my therapist
+- Journal → *Export for my therapist*: pick a range (last 2 weeks, last month, since the last export, or any dates) and what to include: entries (with edit marks), PHQ-9/GAD-7 scores, body check-ins, AI reflections (off by default) and My Story.
+- **Save as PDF** fills a hidden `#printArea` and calls the browser's print, where the phone offers "Save as PDF". Print styles hide everything else and use plain black on white. **Share as text** uses the share menu; **Copy** the clipboard.
+- **AI summary (optional):** only on tap, sends the entries in the range (capped at 12,000 characters) and the check-in scores to the Worker's `summary` mode. It writes for a therapist about "the writer", never diagnoses, and flags any entry that mentions danger with its date. It's marked as written by AI.
 
 ### Learn
 - Nine research-based cards, an article on expressive writing, and five books, all written in the app.
 - Each card carries its source, a strength-of-evidence label and a journal prompt.
 - **Suggestions:** each card has a keyword pattern. After an entry is saved, the first matching card is suggested. This is skipped if the entry contains crisis language or the mood is "Heavy", and it can be turned off in Settings. Matching happens entirely on the device.
 
-### Local-only mode
-- `const COMMUNITY=false;` at the top of the script turns off everything that would involve other people: the Wall tab, the "Anonymous wall" and "My circle" sharing options, support circles, hosted meetups and the waitlist buttons. Set it to `true` to bring the previews back.
+### The Wall (community)
+- Switched on with `COMMUNITY` in `config.js`, once Supabase and the Worker are set up (`SETUP-COMMUNITY.md`). Signing in from the Wall doesn't ask for a sync passphrase.
+- **Posting:** posts (up to 2,000 characters), replies (600) and a daily status (80) go to the Worker with the person's sign-in token. The Worker checks the sign-in first (so no AI is spent otherwise), refuses phone numbers, emails, links and handles, applies a crisis phrase list the AI can't overrule, then asks the model for one word: ok, crisis, unsafe, unkind (replies only) or unsure.
+  - ok → shown; unsure or AI unavailable → held for a moderator; unsafe/unkind/contact → refused, and the typed text stays in the box; crisis → saved as private (only the writer sees it) and the help sheet opens; a reply in crisis isn't saved.
+  - It then calls `community_publish()` in Postgres with a secret only the Worker knows, so nobody can skip the check by writing to the database.
+- **Anonymity:** the database grants no read access to the author column. Everyone sees a random, stable nickname (e.g. "Quiet Fern"). Reaction counts come from `post_reactions()`, which never reveals who reacted.
+- **Reports:** a trigger counts reports; at 3, the post or reply is hidden until a moderator looks. Moderators (the `moderators` table) see a review queue on the Wall with Show it / Remove / Ban, through `mod_queue()`, `mod_set()` and `mod_ban()`.
+- **Limits:** 10 posts and 30 replies per person per day (in Postgres), and AI checks share the Worker's daily total.
+- **Local-only parts:** support circles, meetups and booking help are still demos, behind `CIRCLES=false`.
+
+### Sending to someone you trust
 - **Sending to someone you trust:** a journal entry, or the listener view of My Story (tags, short version and, if chosen, the fuller version, never the private one), can be sent with the Web Share API (`navigator.share`). That opens the phone's own share menu, so the text goes through WhatsApp, Telegram, email or whatever the person picks. Aura has no server involved. Where the share menu isn't available, there's a copy button instead.
 
 ### Installing and working offline
@@ -118,7 +132,9 @@ Everything stays on the device, so there are three layers of protection, none of
   - applies per-person and global daily limits (optionally stored in Cloudflare KV)
   - adds the reflection rules on the server, so the app can't change them
   - can use the Claude API instead (`PROVIDER=anthropic` plus an `ANTHROPIC_API_KEY` secret)
-  - turns "free allowance used up" into a friendly limit message
+  - turns "free allowance used up" into a friendly limit message, saying whether it's the person's own limit or everyone's for the day
+  - checks each answer is the JSON shape asked for, and if not, asks the model once more, showing it its reply
+  - tags every answer with the prompt version (`reflect-v2`, `screen-v1`, `summary-v1`) and model, which the app stores with each reflection
   - stores and logs nothing
 - **The reflection rules:** mirror without judging, validate feelings but not one-sided interpretations, never minimise real harm, gently name the writer's own part when it's there, offer other readings only as questions, use no labels or diagnoses, never flatter or act as a companion, point out loops, and suggest a small real-world step. If the entry suggests danger, the step is Tele-MANAS or someone the writer trusts.
 

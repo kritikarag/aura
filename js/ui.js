@@ -18,6 +18,7 @@ function render() {
   else if (view && view.type === "entry") m.innerHTML = entryHTML(view.id);
   else if (view && view.type === "screen") m.innerHTML = screenHTML();
   else if (view && view.type === "screenRes") m.innerHTML = screenResHTML();
+  else if (view && view.type === "export") m.innerHTML = exportHTML();
   else
     m.innerHTML = {
       today: todayHTML,

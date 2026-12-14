@@ -28,6 +28,11 @@ In **Settings → Variables and Secrets**, add:
 - `ALLOWED_ORIGIN` (Text): `https://aura-test-fs5z.netlify.app` (no slash at the end)
 - Optional: `PER_USER_DAILY` (default 10), `GLOBAL_DAILY` (default 250), `MODEL`
   (default `@cf/google/gemma-4-26b-a4b-it`, which handles Hindi well)
+- Optional: `EVAL_KEY` (Secret), any random password, so `tools/eval_reflections.py` can run its 40
+  cases without hitting the per-person limit. Set the same value in your terminal as `EVAL_KEY`.
+
+A reflection uses about 14 of the 10,000 free neurons a day, so `GLOBAL_DAILY` up to about 650 stays
+free. When it's reached, people see "Aura's free reflections are used up for today" and nothing is charged.
 
 Recommended: **Storage & Databases → KV → Create namespace** called `aura-limits`, then in the Worker's
 **Settings → Bindings → Add → KV namespace**, variable name `AURA_LIMITS`. This keeps the daily limits
@@ -45,8 +50,8 @@ The address isn't a secret.
 - Write an entry and tap **Reflect with Aura**. "Couldn't reflect" usually means `ALLOWED_ORIGIN` doesn't
   exactly match the site, or the Workers AI binding isn't named `AI`.
 - Do a mood check-in (Support tab) and tap **Explain my result**.
-- Try a few tricky entries (one-sided stories, the writer snapping at someone, real mistreatment) and check
-  the reflections follow Aura's rules. Small open models can be weaker at this than Claude.
+- Run the eval: `python tools/eval_reflections.py https://aura-reflect.yourname.workers.dev`. It scores 40
+  tricky entries and saves the results, so you can compare after any prompt or model change.
 
 ## Optional: use Claude instead
 If Workers AI reflections aren't good enough, the same Worker can use Claude:

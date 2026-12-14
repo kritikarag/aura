@@ -54,10 +54,15 @@ class Phone:
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.url = url
+        # Tests never call the real AI Worker: reflection is off unless a test points it at a mock.
+        patch_config(self.context, reflect_url="")
 
     def open(self, *, lang=None):
         self.page.goto(self.url)
+        for step in ("1", "2", "3"):  # skip the breath, then through the opening screens
+            self.page.click(f'[data-op-go="{step}"]')
         self.page.click("#welcomeOk")
+        self.page.wait_for_timeout(900)  # the opening fades out
         if lang == "hi":
             self.page.click("#langBtn")
         return self
@@ -112,16 +117,31 @@ def make_phone(browser, app_url):
         p.close()
 
 
-def patch_config(context, *, reflect_url=None, hindi=None):
-    """Change settings in js/config.js for one test only, e.g. point at a mock AI Worker or turn Hindi on."""
+def patch_config(context, *, reflect_url=None, hindi=None, community=None):
+    """Change settings in js/config.js for one test only, e.g. point at a mock AI Worker or turn Hindi on.
+    Settings add up: calling it twice keeps both changes."""
+    cfg = getattr(context, "_aura_cfg", None)
+    first = cfg is None
+    if first:
+        cfg = context._aura_cfg = {}
+    if reflect_url is not None:
+        cfg["reflect_url"] = reflect_url
+    if hindi is not None:
+        cfg["hindi"] = hindi
+    if community is not None:
+        cfg["community"] = community
+    if not first:
+        return
 
     def handle(route):
         response = route.fetch()
         body = response.text()
-        if reflect_url is not None:
-            body = re.sub(r'const REFLECT_URL\s*=\s*"";', f'const REFLECT_URL="{reflect_url}";', body)
-        if hindi is not None:
-            body = re.sub(r"const HINDI\s*=\s*\w+;", f"const HINDI = {str(hindi).lower()};", body)
+        if "reflect_url" in cfg:
+            body = re.sub(r'const REFLECT_URL\s*=\s*"[^"]*";', f'const REFLECT_URL="{cfg["reflect_url"]}";', body)
+        if "hindi" in cfg:
+            body = re.sub(r"const HINDI\s*=\s*\w+;", f"const HINDI = {str(cfg['hindi']).lower()};", body)
+        if "community" in cfg:
+            body = re.sub(r"const COMMUNITY\s*=\s*\w+;", f"const COMMUNITY = {str(cfg['community']).lower()};", body)
         route.fulfill(response=response, body=body)
 
     context.route("**/js/config.js", handle)

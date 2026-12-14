@@ -1,0 +1,34 @@
+# Runs Aura's tests on every push and pull request. Free for public repositories.
+# It never calls the real AI Worker: tests use a fake one.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install test tools
+        run: |
+          pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Check formatting
+        run: npx --yes prettier@3 --check "js/**/*.js" "css/**/*.css" worker.js
+
+      - name: Run tests
+        run: python -m pytest tests -q
