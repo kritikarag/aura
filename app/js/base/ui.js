@@ -57,6 +57,9 @@ function settingsSheet() {
   openSheet(`<h2>${t("setH")}</h2>${HINDI ? `<label>${t("lang")}</label><div class="row"><button class="chip" data-setlang="en" aria-pressed="${lang === "en"}">English</button><button class="chip" data-setlang="hi" aria-pressed="${lang === "hi"}">हिंदी</button></div>` : ""}
   <label for="newPin">${pin ? t("pinOn") : t("pinSet")}</label>${pin ? `<button data-act="pinOff">${t("pinOff")}</button>` : `<div class="row"><input id="newPin" inputmode="numeric" maxlength="4" type="password" style="max-width:140px"><button data-act="pinSave">${t("pinSave")}</button></div>`}
   <label class="eyes" style="margin-top:18px"><input type="checkbox" data-learnsug ${store.get("learnSuggest", true) ? "checked" : ""}> ${t("suggestSet")}</label><p class="note">${t("suggestSetP")}</p>
+  <label for="ctxNote" style="margin-top:18px">${t("ctxH")}</label><p class="note" style="margin-top:0">${t("ctxP")}</p>
+  <textarea id="ctxNote" maxlength="400" style="min-height:80px" placeholder="${esc(t("ctxPh"))}">${esc(store.get("context", ""))}</textarea>
+  <div class="row" style="margin-top:8px"><button data-act="ctxSave">${t("save")}</button></div>
   ${syncSettingsHTML()}
   <h3 style="margin-top:20px">${t("bkH")}</h3><p class="note">${store.get("lastBackup", 0) ? esc(t("bkLast").replace("{d}", fmt(store.get("lastBackup", 0)))) : t("bkNever")}</p><button data-act="bkOpen">${t("bkBtn")}</button>
   <h3 style="margin-top:20px">${t("instH")}</h3>${installHTML()}

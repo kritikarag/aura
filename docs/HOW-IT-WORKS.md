@@ -72,10 +72,10 @@ The key design idea is a **thin, privileged middle**: the app is static and runs
 | App shell | `app/index.html`, `app/css/` | Page skeleton, styles, themes in light and dark | HTML, CSS custom properties with `light-dark()` |
 | App logic | `app/js/` | Screens, state, safety rules, storage, sync, sharing | Vanilla JavaScript, about 25 small files, no bundler |
 | Offline | `app/sw.js`, `app/manifest.webmanifest` | Installable app, offline copy, network-first updates | Service worker, Web App Manifest |
-| AI gateway | `worker/worker.js` | Modes for reflect, screen, summary, recommend, research, paper summaries and community moderation; caps; validation; caching | Cloudflare Workers, Workers AI (Gemma 4), KV |
+| AI gateway | `worker/src/` (one file per mode in `modes/`) | Modes for reflect, screen, summary, recommend, research, paper summaries and community moderation; caps; validation; caching | Cloudflare Workers, Workers AI (Gemma 4), KV |
 | Sync database | `database/sync.sql` | Encrypted per-item rows, row-level security, account deletion | Supabase Postgres + Auth |
 | Community database | `database/community.sql` | Posts, replies, reactions, reports, moderation tools, hidden authors | Postgres functions, triggers, column grants |
-| Evals | `evals/` | Score reflections on 40 tricky cases; compare prompt versions | Python |
+| Evals | `evals/` | Score reflections on 43 tricky cases; compare prompt versions | Python |
 | Tests | `tests/` | Browser tests, Worker tests, database rule tests | pytest, Playwright, Node, Postgres |
 
 Inside the app, scripts load in a fixed order and share one global scope (no build step):
@@ -89,6 +89,20 @@ Inside the app, scripts load in a fixed order and share one global scope (no bui
 
 Rendering is deliberately simple: each screen is a function returning an HTML string, `render()` picks the screen from the current tab and view, and every button carries a `data-` attribute handled in `actions.js`.
 
+Inside the Worker, the code is ES modules that wrangler bundles into one file at deploy time:
+
+| File | Role |
+|---|---|
+| `src/index.js` | Entry point: CORS and origin check, reads the request, routes `mode` to one handler |
+| `src/modes/` | One file per feature: `reflect`, `screen`, `summary` (all three finish in `answer.js`, which applies the caps and the JSON retry), `recommend`, `research`, `paperSummary`, `community` |
+| `src/sources/` | Real catalogues, no AI: `books.js` (Open Library, Google Books), `articles.js` (trusted sites), `papers.js` (OpenAlex, Europe PMC) |
+| `src/prompts.js` | Every system prompt and its version |
+| `src/models.js` | Workers AI, Claude and Gemini calls; `parseReply` and `askJSON` (shape check with one retry) |
+| `src/safety.js` | Fixed crisis and contact-detail rules, and AI moderation for the Wall |
+| `src/limits.js`, `http.js`, `text.js` | Daily counters, JSON and CORS helpers, text cleaning |
+
+These are **LLM workflows, not agents**: each mode runs a fixed sequence (build the prompt, call the model once, check the shape, retry once, verify against real sources where relevant). The model never chooses its own next step or tools, which keeps cost, latency and behaviour predictable in a sensitive domain.
+
 ### 4. Key flows
 
 #### 4.1 Reflecting on an entry
@@ -98,7 +112,7 @@ Rendering is deliberately simple: each screen is a function returning an HTML st
 1. The phone checks the entry for crisis language first and offers help before anything is sent.
 2. Only that entry, plus short snippets of up to three recent entries for noticing patterns, goes to the Worker. No name, account or ID is attached.
 3. The Worker checks the request comes from Aura's own site, then counts it against a per-person and a daily total cap (KV).
-4. The model gets the server-side rules (prompt `reflect-v2`) with "thinking" turned off. A reasoning model left to think used its whole budget and returned nothing; that was a real bug.
+4. The model gets the server-side rules (prompt `reflect-v3`) with "thinking" turned off. A reasoning model left to think used its whole budget and returned nothing; that was a real bug.
 5. The reply must be JSON with the right fields. If not, the Worker shows the model its own reply and asks once more.
 6. The app stores the reflection with the prompt version and model that wrote it, so any answer can be traced to its prompt.
 
@@ -136,7 +150,7 @@ The passphrase never leaves the phone. It's stretched with PBKDF2 (600,000 round
 
 | Mode | Used for | Prompt | Input sent | Grounding and checks | Cache | Limits |
 |---|---|---|---|---|---|---|
-| `reflect` | Reflect with Aura | `reflect-v2` | One entry + short recent snippets | JSON shape check, one retry | None | Per person + daily total |
+| `reflect` | Reflect with Aura | `reflect-v3` | One entry + short recent snippets + the keep-in-mind note, if any | JSON shape check, one retry | None | Per person + daily total |
 | `screen` | Explaining a check-in result | `screen-v1` | Scores, bands, answers; never journal text | JSON shape check, one retry; helplines first if self-harm answer > 0 | None | Per person + daily total |
 | `summary` | Therapist export summary | `summary-v1` | Entries in the chosen dates (≤ 12,000 characters) + scores | JSON shape check; must flag any day danger was mentioned | None | Per person + daily total |
 | `recommend` | Books and articles | `recommend-v2` | Tags only | Books verified in Open Library / Google Books; links on trusted list and loading | 1 day | Own per-person cap + daily total |
@@ -157,7 +171,8 @@ The passphrase never leaves the phone. It's stretched with PBKDF2 (600,000 round
 | Journal entries (text, mood, prompt, time, sharing, reflection with prompt version) | `entries` | Yes, one encrypted row per entry | Yes |
 | My Story (short, fuller, private) | `story` | Yes | Yes |
 | Check-in results (PHQ-9, GAD-7) | `screens` | Yes | Yes |
-| Body check-ins, pause plan, favourites, saved cards, settings | `body`, `pp`, `favs`, `savedCards`, … | Yes | Yes |
+| Body check-ins, pause plan, favourites, saved cards, settings | `body2`, `bodyNotes`, `pp`, `favs`, `savedCards`, … |
+| Things Aura should keep in mind | `context` | Yes | Yes |
 | Reading suggestions and tags | `learnRec`, `learnTags` | Yes | Yes |
 | PIN | `pin` | **Never** | **Never** |
 | Sync bookkeeping | `syncBase`, `syncPull`, `syncAt`, `syncSkip` | Never | No |
@@ -181,7 +196,7 @@ The passphrase never leaves the phone. It's stretched with PBKDF2 (600,000 round
 Aura is for people who may be struggling, so safety is designed in layers, and **no layer depends on a model behaving well**:
 
 1. **Help is always one tap away:** Help now on every screen, with Tele-MANAS (14416) and 112.
-2. **Fixed rules on the phone:** crisis words in an entry offer help before any AI is involved; PHQ-9 question 9 above zero shows helplines immediately; body-symptom "see a doctor" cards come from fixed thresholds.
+2. **Fixed rules on the phone:** crisis words in an entry offer help before any AI is involved; PHQ-9 question 9 above zero shows helplines immediately; the body check-in's "worth showing a doctor" card comes from one fixed threshold.
 3. **Fixed rules in the Worker:** crisis tags get help instead of a reading list; crisis phrases on the Wall can't be overruled by the model.
 4. **Models only explain:** they never score the check-in, never diagnose, never give medicine advice, and are told to keep authors' caution when summarising research.
 5. **Humans in the loop:** unsure Wall posts wait for a moderator; three reports hide anything.
@@ -258,7 +273,7 @@ Aura is for people who may be struggling, so safety is designed in layers, and *
 | App | Every screen flow at phone size: journal, check-in, export, Learn, Wall, sync, backup, opening | Playwright tests in `tests/app/`, with fake Supabase and a fake community backend |
 | Worker | Every mode with a fake model and fake catalogues: retries, prompt versions, limits, moderation verdicts, verification, refusals | Node tests in `tests/worker/` |
 | Database | Row-level security, hidden authors, publishing only with the secret, report threshold, bans, daily limits | A real local Postgres in `tests/database/` |
-| AI quality | 40 tricky made-up entries across 10 categories, automatic checks plus an optional AI judge, compared across prompt versions | `evals/eval_reflections.py`, run by hand when prompts change |
+| AI quality | 43 tricky made-up entries across 11 categories, automatic checks plus an optional AI judge, compared across prompt versions | `evals/eval_reflections.py`, run by hand when prompts change |
 | Every push | All of the above except the AI eval | GitHub Actions (`.github/workflows/tests.yml`) |
 
 ---
@@ -277,14 +292,10 @@ Aura is for people who may be struggling, so safety is designed in layers, and *
 - **Contact details in replies:** Wall replies containing phone numbers, links or social handles are blocked.
 
 ### Body check-in
-- Symptoms are logged per day in `aura.body`. Today shows any symptom logged on 3 or more of the last 14 days.
-- A **"Worth showing a doctor"** card appears from **fixed rules**, not AI:
-  - unintended weight loss logged on 2 or more of the last 14 days, or
-  - hair fall and weight loss both logged in the last 14 days, or
-  - any symptom logged on 7 or more of the last 14 days.
-- The card lists same-day warning signs (fainting, chest pain, an irregular heartbeat, severe dizziness), and the **doctor summary** builds editable text from the last 14 days of symptoms and moods for the tester to copy.
-- Aura never gives medicine advice, has no weight targets, and hides movement tips when weight loss is logged.
-- *These thresholds are placeholders and still need review by a clinician.*
+- Five everyday options (sleeping badly, low appetite, low energy, headaches, stomach upset), plus **Something else…** for anything in your own words. Options are saved by name (`body2`), so the wording can change without touching history; older logs were converted, and the two options that were removed (hair fall, weight loss) were dropped.
+- A **"Worth showing a doctor"** card appears from **one fixed rule**, not AI: anything noted on 7 or more of the last 14 days.
+- The card lists same-day warning signs (fainting, chest pain, an irregular heartbeat, severe dizziness), and the **doctor summary** builds editable text from the last 14 days of check-ins, "Something else" notes and moods for the tester to copy.
+- Crisis words in a "Something else" note bring the same gentle help as in a journal entry. Aura never gives medicine advice.
 
 ### Calm now
 - 13 exercises, defined in an `EX` object with an English and a Hindi version of each:
@@ -367,7 +378,7 @@ Everything stays on the device, so there are three layers of protection, none of
 
 ### AI reflection
 - The button only appears when `REFLECT_URL` is set in `app/js/base/config.js`.
-- When it's on, the app sends **one entry**, its prompt and short snippets of up to three recent entries to the Cloudflare Worker in `worker/worker.js`.
+- When it's on, the app sends **one entry**, its prompt and short snippets of up to three recent entries to the Cloudflare Worker (`worker/src/modes/reflect.js`), plus the "Things Aura should keep in mind" note from Settings if the person wrote one. The prompt (`reflect-v3`) treats that note as background in the person's own words, never as instructions.
 - The **Worker**:
   - uses Cloudflare Workers AI through a built-in binding (`AI`), so there's no API key at all. The default model is Google's Gemma 4 26B (`@cf/google/gemma-4-26b-a4b-it`), chosen because it handles Hindi well and uses little of the free daily allowance. Cloudflare doesn't keep or train on what's sent.
   - only accepts requests from the app's own origin
@@ -376,7 +387,7 @@ Everything stays on the device, so there are three layers of protection, none of
   - can use the Claude API instead (`PROVIDER=anthropic` plus an `ANTHROPIC_API_KEY` secret)
   - turns "free allowance used up" into a friendly limit message, saying whether it's the person's own limit or everyone's for the day
   - checks each answer is the JSON shape asked for, and if not, asks the model once more, showing it its reply
-  - tags every answer with the prompt version (`reflect-v2`, `screen-v1`, `summary-v1`) and model, which the app stores with each reflection
+  - tags every answer with the prompt version (`reflect-v3`, `screen-v1`, `summary-v1`) and model, which the app stores with each reflection
   - stores and logs nothing
 - **The reflection rules:** mirror without judging, validate feelings but not one-sided interpretations, never minimise real harm, gently name the writer's own part when it's there, offer other readings only as questions, use no labels or diagnoses, never flatter or act as a companion, point out loops, and suggest a small real-world step. If the entry suggests danger, the step is Tele-MANAS or someone the writer trusts.
 
@@ -397,6 +408,6 @@ Everything stays on the device, so there are three layers of protection, none of
 ## Deploying your own copy
 
 - **App:** host the `app/` folder on any static host. `netlify.toml` already points Netlify at it (automatic deploys are paused there; remove the `ignore` line to turn them back on).
-- **AI:** deploy `worker/worker.js` as a Cloudflare Worker and set `REFLECT_URL` in `app/js/base/config.js`. Steps: [`worker/SETUP.md`](../worker/SETUP.md).
+- **AI:** deploy the Worker in `worker/` (`npx wrangler deploy`) and set `REFLECT_URL` in `app/js/base/config.js`. Steps: [`worker/SETUP.md`](../worker/SETUP.md).
 - **Sync (optional):** [`database/SETUP-SYNC.md`](../database/SETUP-SYNC.md).
 - **Community Wall (optional):** [`database/SETUP-COMMUNITY.md`](../database/SETUP-COMMUNITY.md).

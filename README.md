@@ -38,6 +38,7 @@ Therapy is expensive and still taboo for many people. Retelling your past to eve
 |---|---|
 | **Journal** | Write, or tap the mic and talk. Guided prompts, a daily mood check, edit any entry later. |
 | **AI reflection** | On request, Aura reflects one entry back: what it hears, another way to see it, your own part (only when there is one), and one small step. It never diagnoses or takes sides. |
+| **Things Aura should keep in mind** | An optional note in Settings about what's going on in your life ("I moved cities recently"), so reflections fit your situation. It's only sent with an entry you ask Aura to reflect on. |
 | **My Story** | Write your history once, in short, fuller and private layers, and send the right one to someone you trust so you don't have to retell it. |
 | **Export for a therapist** | Pick any dates and what to include, add an optional AI summary, and save a clean PDF or share it as text. |
 
@@ -54,7 +55,7 @@ Therapy is expensive and still taboo for many people. Retelling your past to eve
 | Feature | What it does |
 |---|---|
 | **Mood check-in** | The standard PHQ-9 and GAD-7 questionnaires, scored by fixed rules, with plain-language results and an optional AI explanation. A screening, never a diagnosis. |
-| **Body check-in** | Log symptoms like poor sleep or headaches, spot patterns, and get a "worth showing a doctor" note from fixed rules. |
+| **Body check-in** | Note everyday things like poor sleep or headaches, or anything else in your own words. Aura spots patterns, suggests a doctor when something keeps coming up for a week or more, and builds a summary to show them. |
 | **Reading picked for you** | Tell Aura what you're going through. AI suggests books and articles, and every one is checked against real catalogues and trusted health sites before you see it. |
 | **Research in plain words** | Review papers from research journals, most-cited first, with a plain-language summary written only from the paper's own abstract. |
 | **From Aura** | Short, research-based reads, each with its source and how strong the evidence is. |
@@ -106,13 +107,18 @@ aura/
 │   ├── sw.js               Offline helper (service worker)
 │   ├── manifest.webmanifest, icons/   Installing Aura as an app
 ├── worker/
-│   ├── worker.js           The Cloudflare Worker: every AI feature, limits and checks
+│   ├── src/
+│   │   ├── index.js        Entry point: checks the caller, picks the mode
+│   │   ├── modes/          One file per AI feature: reflect, screen, summary, recommend, research…
+│   │   ├── sources/        Real catalogues: Open Library, Google Books, OpenAlex, Europe PMC
+│   │   └── prompts.js, models.js, safety.js, limits.js   Shared pieces
+│   ├── wrangler.toml       Deploy settings (npx wrangler deploy)
 │   └── SETUP.md            How to deploy it
 ├── database/
 │   ├── sync.sql            Encrypted sync tables, row-level security, account deletion
 │   ├── community.sql       The Wall: posts, reactions, reports, moderator tools
 │   └── SETUP-SYNC.md, SETUP-COMMUNITY.md
-├── evals/                  AI quality: 40 tricky cases, automatic checks, an optional AI judge
+├── evals/                  AI quality: 43 tricky cases, automatic checks, an optional AI judge
 ├── tests/
 │   ├── app/                Browser tests of every screen (Playwright)
 │   ├── worker/             Worker tests with a fake model and fake catalogues (Node)
@@ -131,7 +137,7 @@ aura/
 ## Running it yourself
 
 1. **The app:** serve the `app/` folder from any static host, or locally with `python -m http.server -d app`.
-2. **AI features (optional):** deploy `worker/worker.js` to Cloudflare and set `REFLECT_URL` in `app/js/base/config.js`. See [`worker/SETUP.md`](worker/SETUP.md).
+2. **AI features (optional):** deploy the Worker in `worker/` with `npx wrangler deploy` and set `REFLECT_URL` in `app/js/base/config.js`. See [`worker/SETUP.md`](worker/SETUP.md).
 3. **Sync (optional):** [`database/SETUP-SYNC.md`](database/SETUP-SYNC.md). **The Wall (optional):** [`database/SETUP-COMMUNITY.md`](database/SETUP-COMMUNITY.md).
 4. **Tests:** `pip install -r requirements-dev.txt`, `python -m playwright install chromium`, then `python -m pytest`. See [`tests/README.md`](tests/README.md).
 

@@ -1,8 +1,9 @@
 # Turning on AI reflections
 
 The app itself is already online (Netlify, deployed from this repo). This guide switches on the one
-piece that needs a small server: the **reflection helper** in `worker/worker.js`. It writes reflections on
-journal entries and explains mood check-in results.
+piece that needs a small server: the **Aura Worker** in `worker/`. It runs every AI feature (reflections,
+check-in explanations, export summaries, reading suggestions, paper summaries and Wall moderation).
+The code is in `worker/src/`, one file per feature in `worker/src/modes/`.
 
 It runs on **Cloudflare Workers AI**:
 - **Free:** every account gets 10,000 Neurons a day at no charge. With the default model that's a few
@@ -17,7 +18,7 @@ It runs on **Cloudflare Workers AI**:
 ## Step 1: Create the Worker
 1. Sign up at **dash.cloudflare.com** (free).
 2. Go to **Workers & Pages → Create → Create Worker**. Name it `aura-reflect` and click **Deploy**.
-3. Click **Edit code**, delete the sample code, paste in all of `worker/worker.js`, and click **Deploy**.
+   This makes an empty Worker; the real code goes up from your laptop in Step 5.
 
 ## Step 2: Connect it to Workers AI
 1. In the Worker, open **Settings → Bindings → Add → Workers AI**.
@@ -28,7 +29,7 @@ In **Settings → Variables and Secrets**, add:
 - `ALLOWED_ORIGIN` (Text): `https://aura-test-fs5z.netlify.app` (no slash at the end)
 - Optional: `PER_USER_DAILY` (default 10), `GLOBAL_DAILY` (default 250), `MODEL`
   (default `@cf/google/gemma-4-26b-a4b-it`, which handles Hindi well)
-- Optional: `EVAL_KEY` (Secret), any random password, so `evals/eval_reflections.py` can run its 40
+- Optional: `EVAL_KEY` (Secret), any random password, so `evals/eval_reflections.py` can run its 43
   cases without hitting the per-person limit. Set the same value in your terminal as `EVAL_KEY`.
 
 - Optional, for Learn's book suggestions: `GOOGLE_BOOKS_KEY` (Secret) if Google's free shared quota
@@ -45,7 +46,31 @@ Recommended: **Storage & Databases → KV → Create namespace** called `aura-li
 **Settings → Bindings → Add → KV namespace**, variable name `AURA_LIMITS`. This keeps the daily limits
 reliable across restarts.
 
-## Step 4: Connect the app
+## Step 4: Get the tools on your laptop (once)
+1. Install **Node.js** (the LTS version) from nodejs.org.
+2. In a terminal, from the repository:
+   ```bash
+   cd worker
+   npm install          # installs wrangler, Cloudflare's deploy tool, into worker/node_modules
+   npx wrangler login   # opens Cloudflare in your browser; approve it there
+   ```
+3. If you made the `AURA_LIMITS` KV namespace, open it in the dashboard, copy its **ID**, and paste it
+   into `worker/wrangler.toml` where the file says so (remove the `#` from those three lines).
+   **Do this before deploying:** wrangler sets the Worker's bindings from `wrangler.toml`, so a KV
+   binding that isn't listed there is dropped. Your Variables and Secrets are kept either way.
+
+## Step 5: Deploy
+```bash
+cd worker
+npx wrangler deploy
+```
+Wrangler joins all the files in `src/` into one and uploads it. Run the same command after any change.
+To try it on your laptop first, `npx wrangler dev` runs it locally.
+
+Can't install Node? `npx` needs it too, so ask Claude for a single bundled file instead, and paste
+that into the dashboard's **Edit code** screen as before.
+
+## Step 6: Connect the app
 Copy your Worker's address (for example `https://aura-reflect.yourname.workers.dev`) and either send it to
 Claude or put it in `app/js/base/config.js`:
 ```js
@@ -53,11 +78,11 @@ const REFLECT_URL="https://aura-reflect.yourname.workers.dev";
 ```
 The address isn't a secret.
 
-## Step 5: Test it
+## Step 7: Test it
 - Write an entry and tap **Reflect with Aura**. "Couldn't reflect" usually means `ALLOWED_ORIGIN` doesn't
   exactly match the site, or the Workers AI binding isn't named `AI`.
 - Do a mood check-in (Support tab) and tap **Explain my result**.
-- Run the eval: `python evals/eval_reflections.py https://aura-reflect.yourname.workers.dev`. It scores 40
+- Run the eval: `python evals/eval_reflections.py https://aura-reflect.yourname.workers.dev`. It scores 43
   tricky entries and saves the results, so you can compare after any prompt or model change.
 
 ## Optional: use Claude instead

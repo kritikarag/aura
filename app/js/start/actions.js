@@ -72,11 +72,11 @@ document.addEventListener("click", ev => {
   }
   if (d.sym !== undefined) {
     const k = new Date().toDateString(),
-      bl = store.get("body", {});
+      bl = bodyLog();
     const cur = bl[k] || [];
-    const i = +d.sym;
-    bl[k] = cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i];
-    store.set("body", bl);
+    const id = d.sym;
+    bl[k] = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+    store.set("body2", bl);
     return render();
   }
   if (d.after !== undefined) {
@@ -787,6 +787,22 @@ document.addEventListener("click", ev => {
       .then(() => toast(t("copied")))
       .catch(() => {});
     return;
+  }
+  if (a === "bodyOther") return bodyOtherSheet();
+  if (a === "bodyOtherSave" || a === "bodyOtherDel") {
+    const text = a === "bodyOtherDel" ? "" : $("bodyOtherTxt").value.trim();
+    bodyOtherSave(text);
+    closeSheet();
+    render();
+    if (CRISIS.test(text)) gentleSheet();
+    return;
+  }
+  if (a === "ctxSave") {
+    const text = $("ctxNote").value.trim().slice(0, 400);
+    if (text) store.set("context", text);
+    else store.del("context");
+    if (CRISIS.test(text)) return gentleSheet();
+    return toast(t("ctxSaved"));
   }
   if (a === "talk") return crisisSheet();
   if (a === "copyNum") {

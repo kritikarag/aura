@@ -40,6 +40,8 @@ async function reflect(id) {
         prompt: x.prompt || "",
         recent,
         lang: replyLang,
+        // "Things Aura should keep in mind" from Settings: only ever sent with a reflection you asked for.
+        context: store.get("context", "").slice(0, 400),
       }),
     });
     if (resp.status === 429) {

@@ -10,7 +10,7 @@ phone itself. The only optional extras that talk to a server are:
 
 | Extra | Where | Why it needs a server |
 |---|---|---|
-| AI features (reflection, explanations, summaries, suggestions, moderation) | `worker/worker.js` on Cloudflare | Runs the AI model, keeps limits and rules out of the app |
+| AI features (reflection, explanations, summaries, suggestions, moderation) | `worker/src/` on Cloudflare | Runs the AI model, keeps limits and rules out of the app |
 | Sync across devices | Supabase (`database/sync.sql`) | Stores encrypted copies so another phone can fetch them |
 | Tester feedback | Netlify Forms | Collects the form answers |
 
@@ -24,9 +24,9 @@ The repository has one folder per part of the system:
 | Folder | What's in it |
 |---|---|
 | `app/` | The website itself: `index.html`, `css/aura.css`, `js/`, the offline helper `sw.js`, and the install files |
-| `worker/` | `worker.js`, the Cloudflare Worker behind every AI feature, and `SETUP.md` |
+| `worker/` | The Cloudflare Worker behind every AI feature: code in `src/`, deploy settings in `wrangler.toml`, and `SETUP.md` |
 | `database/` | `sync.sql` and `community.sql` for Supabase, with their setup guides |
-| `evals/` | `eval_reflections.py` and its 40 cases, for measuring AI quality |
+| `evals/` | `eval_reflections.py` and its 43 cases, for measuring AI quality |
 | `tests/` | `app/`, `worker/`, `database/` and `evals/` tests, plus `fakes/` |
 | `docs/` | This tour, `HOW-IT-WORKS.md` (system design), diagrams and screenshots |
 
@@ -56,7 +56,7 @@ anything an earlier one defines.
 
 | File | What it does |
 |---|---|
-| `body.js` | Body check-in and the fixed "worth showing a doctor" rules |
+| `body.js` | Body check-in: everyday options, "Something else" notes, the fixed "worth showing a doctor" rule |
 | `today.js` | The Today screen |
 | `journal.js` | Journal list, writing, viewing and editing entries |
 | `reflection.js` | AI reflection on one entry |
@@ -80,13 +80,30 @@ anything an earlier one defines.
 | `actions.js` | What every tap does (see below) |
 | `main.js` | Start-up: theme, opening, PIN lock, first render, sync |
 
-**Outside the app**
+**`worker/src/`: the Cloudflare Worker**
 
 | File | What it does |
 |---|---|
-| `worker/worker.js` | Every AI feature: reflections, check-in explanations, export summaries, verified book and research suggestions, paper summaries and community moderation (versioned prompts, checked answers with one retry) |
+| `index.js` | The entry point: checks who's calling, then sends the request to one mode |
+| `modes/reflect.js` | AI reflection on one entry (with the "keep in mind" note, if any) |
+| `modes/screen.js` | Plain-words explanation of a PHQ-9 or GAD-7 result |
+| `modes/summary.js` | The AI summary in Export for my therapist |
+| `modes/answer.js` | The shared last step for those three: daily caps, ask, check the shape, retry once |
+| `modes/recommend.js` | Book and article suggestions, each verified before it's returned |
+| `modes/research.js`, `modes/paperSummary.js` | Finding review papers; summarising one from its real abstract |
+| `modes/community.js` | Checking and publishing Wall posts and replies |
+| `sources/` | Looking things up in real catalogues: `books.js`, `articles.js`, `papers.js` |
+| `prompts.js` | Every AI prompt and its version |
+| `models.js` | Calling Workers AI, Claude or Gemini, and checking the answer's JSON shape |
+| `safety.js` | The crisis and contact-detail rules, and AI moderation |
+| `limits.js`, `http.js`, `text.js` | Daily caps, replies and CORS, text cleaning |
+
+**Outside the app and Worker**
+
+| File | What it does |
+|---|---|
 | `database/community.sql` | The community database: tables, who can read and change what, publishing, reports, moderator tools |
-| `evals/eval_reflections.py` | Scores reflections on 40 tricky made-up entries; compares prompt versions |
+| `evals/eval_reflections.py` | Scores reflections on 43 tricky made-up entries; compares prompt versions |
 | `.github/workflows/tests.yml` | Runs the tests on GitHub after every push |
 | `netlify.toml` | Tells Netlify the website is in `app/`; automatic deploys are paused there |
 
@@ -119,13 +136,16 @@ To find what any button does, search `actions.js` for its `data-act` name.
 | Add a journal prompt | Add it to `PROMPTS.en` and `PROMPTS.hi` in `content.js` |
 | Add a calming exercise | Add an entry to `EX` in `content.js`, then its steps in `openCalm()` in `calm.js` |
 | Change when the doctor card shows | `needsDoctor()` in `body.js` |
+| Add a body check-in option | Add an id to `BODY_IDS` in `body.js` and its label to `bodySyms` in `strings.js`, in the same position |
 | Change crisis words | The `CRISIS` regular expression at the end of `content.js` |
 | Add a new button | Put `data-act="myThing"` on it, then add `if (a === "myThing") {...}` in `actions.js` |
 | Add a new screen | Write `myScreenHTML()`, set `view = {type:"myScreen"}` from a button, and add it to `render()` in `ui.js` |
 | Bring Hindi back | Rewrite the `hi` strings in natural Hindi, have a native speaker review them, then set `HINDI` to `true` in `config.js` |
 | Turn on AI | Deploy the Worker (`worker/SETUP.md`), then set `REFLECT_URL` in `config.js` |
+| Add a new AI feature | Add `worker/src/modes/myMode.js`, its prompt in `prompts.js`, a `case "myMode"` in `index.js`, and tests in `tests/worker/worker_test.mjs` |
+| Deploy Worker changes | `cd worker && npx wrangler deploy` |
 | Turn on sync | Follow `database/SETUP-SYNC.md`, then set the Supabase values in `config.js` |
-| Change an AI prompt | Edit it in `worker/worker.js`, bump its version (e.g. `reflect-v3`), run `evals/eval_reflections.py` before and after, and compare |
+| Change an AI prompt | Edit it in `worker/src/prompts.js`, bump its version (e.g. `reflect-v4`), run `evals/eval_reflections.py` before and after, and compare |
 
 After any change, run the tests (`tests/README.md`).
 

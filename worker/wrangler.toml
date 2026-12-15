@@ -1,0 +1,15 @@
+# Deploy from this folder with:  npx wrangler deploy
+# Variables and Secrets you set in the Cloudflare dashboard stay as they are (keep_vars below),
+# so deploying from here only replaces the code.
+name = "aura-reflect"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+keep_vars = true
+
+[ai]
+binding = "AI"
+
+# If you bound a KV namespace called AURA_LIMITS in the dashboard, add its id here so deploys keep it:
+# [[kv_namespaces]]
+# binding = "AURA_LIMITS"
+# id = "paste-the-namespace-id"

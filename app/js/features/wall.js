@@ -1,7 +1,7 @@
 /* Aura · wall.js
    The Wall: an anonymous community. People share a post or a short status for the day, others react
    ("felt this", "sending strength", "you're not alone") and reply. Everyone appears only as a random
-   nickname. Every post and reply is checked by AI before it shows (community.js, worker/worker.js), anything
+   nickname. Every post and reply is checked by AI before it shows (community.js, worker/src/modes/community.js), anything
    reported by 3 people is hidden until a moderator looks, and moderators get a review queue here.
    Hidden while COMMUNITY is false in config.js. */
 

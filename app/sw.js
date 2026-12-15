@@ -1,7 +1,7 @@
 // Aura's offline helper (service worker).
 // It only caches the app's own files and fonts so Aura opens without internet.
 // It never sees or stores journal data: that lives in the browser's own storage on the phone.
-const CACHE = "aura-v4";
+const CACHE = "aura-v5";
 const SHELL = [
   "./",
   "./index.html",

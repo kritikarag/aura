@@ -36,13 +36,18 @@ function exportData(v) {
   const inRange = ts => ts >= a && ts <= b;
   const ents = entries().filter(e => inRange(e.ts));
   const screens = store.get("screens", []).filter(s => inRange(s.ts));
-  const body = Object.entries(store.get("body", {}))
-    .map(([d, syms]) => ({ ts: new Date(d).getTime(), syms }))
-    .filter(x => x.syms.length && inRange(x.ts))
+  const log = bodyLog(),
+    notes = bodyNotes();
+  const body = [...new Set([...Object.keys(log), ...Object.keys(notes)])]
+    .map(d => ({ ts: new Date(d).getTime(), syms: log[d] || [], note: notes[d] || "" }))
+    .filter(x => (x.syms.length || x.note) && inRange(x.ts))
     .sort((x, y) => x.ts - y.ts);
   const s = store.get("story", { short: "", fuller: "" });
   return { ents, screens, body, story: s.short || s.fuller ? s : null };
 }
+
+// One day of body check-ins in words, with any "Something else" note.
+const bodyDay = b => [...b.syms.map(bodyName), ...(b.note ? [b.note] : [])].join(", ");
 
 const dayName = ts =>
   new Date(ts).toLocaleDateString("en-IN", {
@@ -186,9 +191,7 @@ function exportText(v) {
   }
   if (v.inc.body && d.body.length) {
     out.push(`== ${t("exBody")} ==`);
-    d.body.forEach(b =>
-      out.push(`${dayName(b.ts)}: ${b.syms.map(i => t("bodySyms")[i]).join(", ")}`),
-    );
+    d.body.forEach(b => out.push(`${dayName(b.ts)}: ${bodyDay(b)}`));
     out.push("");
   }
   if (v.inc.entries && d.ents.length) {
@@ -234,7 +237,7 @@ function exportPrint(v) {
   if (v.inc.body && d.body.length)
     html += sec(
       t("exBody"),
-      `<ul>${d.body.map(b => `<li><strong>${esc(dayName(b.ts))}:</strong> ${esc(b.syms.map(i => t("bodySyms")[i]).join(", "))}</li>`).join("")}</ul>`,
+      `<ul>${d.body.map(b => `<li><strong>${esc(dayName(b.ts))}:</strong> ${esc(bodyDay(b))}</li>`).join("")}</ul>`,
     );
   if (v.inc.entries && d.ents.length)
     html += sec(
