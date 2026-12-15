@@ -1,0 +1,16 @@
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant A as Aura app
+  participant K as IndexedDB
+  participant SB as Supabase
+  P->>A: Signs in with an email code, sets a sync passphrase
+  A->>A: PBKDF2 (600,000 rounds) turns passphrase into an AES-GCM key
+  A->>K: Store key as non-extractable
+  loop Whenever something changes
+    A->>A: Encrypt each entry and setting separately (label bound as AAD)
+    A->>SB: Upsert encrypted rows (row-level security: own rows only)
+    SB-->>A: Other devices' encrypted rows
+    A->>A: Decrypt, three-way merge with the last-synced copy, tombstones for deletes
+  end
+  Note over SB: The server only ever holds scrambled data

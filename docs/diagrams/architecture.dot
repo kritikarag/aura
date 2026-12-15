@@ -1,0 +1,55 @@
+// Aura architecture. Render: dot -Tpng -Gdpi=170 architecture.dot -o architecture.png
+digraph aura {
+  graph [rankdir=TB, bgcolor="white", fontname="Arial", fontsize=15, pad=0.4, nodesep=0.5, ranksep=0.9, newrank=true, splines=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4f4", color="#1f5f6b", fontname="Arial", fontsize=13, margin="0.18,0.1"];
+  edge  [color="#4f636c", fontname="Arial", fontsize=11, fontcolor="#33434a", arrowsize=0.7];
+
+  netlify [label="Netlify\nserves app/", fillcolor="#f4f4f4", color="#8a8a8a"];
+
+  subgraph cluster_phone {
+    label="1 · On the person's phone"; style="rounded"; color="#1f5f6b"; fontcolor="#1f5f6b";
+    app [label="Aura app\nHTML · CSS · JavaScript", fillcolor="#1f5f6b", fontcolor="white"];
+    ls  [label="localStorage\njournal, story,\ncheck-ins, settings", shape=cylinder];
+    idb [label="IndexedDB\nsync key (can't be copied)", shape=cylinder];
+    swk [label="Service worker\nworks offline"];
+    app -> ls  [dir=both, arrowsize=0.5];
+    app -> idb [dir=both, arrowsize=0.5];
+    app -> swk [dir=both, arrowsize=0.5];
+  }
+
+  subgraph cluster_cf {
+    label="2 · Cloudflare Worker (free plan)"; style="rounded"; color="#d9654e"; fontcolor="#b4533c";
+    worker [label="worker/worker.js\ncaps · prompts · checks", fillcolor="#fbe7da", color="#d9654e"];
+    ai     [label="Workers AI\nGemma 4", fillcolor="#fbe7da", color="#d9654e"];
+    kv     [label="KV\ndaily counters · day's cache", shape=cylinder, fillcolor="#fbe7da", color="#d9654e"];
+    worker -> ai;
+    worker -> kv [dir=both, arrowsize=0.5];
+  }
+
+  subgraph cluster_sb {
+    label="3 · Supabase (free plan)"; style="rounded"; color="#3f7d4f"; fontcolor="#2f6a3f";
+    auth [label="Auth\nemail code · Google", fillcolor="#e6f3e8", color="#3f7d4f"];
+    db   [label="Postgres + row-level security\nencrypted sync rows · Wall", shape=cylinder, fillcolor="#e6f3e8", color="#3f7d4f"];
+  }
+
+  subgraph cluster_ext {
+    label="4 · Free public sources"; style="rounded"; color="#6b4fc4"; fontcolor="#5b4bc4";
+    books  [label="Open Library · Google Books\n(book check)", fillcolor="#ece6ff", color="#6b4fc4"];
+    papers [label="OpenAlex · Europe PMC\n(research papers)", fillcolor="#ece6ff", color="#6b4fc4"];
+    sites  [label="Trusted health sites\n(link check)", fillcolor="#ece6ff", color="#6b4fc4"];
+  }
+
+  netlify -> app [label=" app files"];
+  app -> worker [label=" on tap only: one entry,\n tags, a paper id, a Wall post", penwidth=1.6, color="#d9654e"];
+  app -> auth   [label="sign in"];
+  app -> db     [label=" encrypted rows,\n reading the Wall", penwidth=1.6, color="#3f7d4f"];
+  worker -> db  [xlabel="publish a checked\npost (shared secret)", style=dashed, color="#3f7d4f"];
+  worker -> books [xlabel="verify books"];
+  worker -> papers [xlabel="find papers"];
+  worker -> sites [xlabel="check links"];
+  {rank=same; ls; idb; swk;}
+  {rank=same; worker; auth;}
+  {rank=same; ai; kv;}
+  {rank=same; books -> papers -> sites [style=invis];}
+  netlify -> app [style=invis];
+}

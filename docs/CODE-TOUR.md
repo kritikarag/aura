@@ -10,8 +10,8 @@ phone itself. The only optional extras that talk to a server are:
 
 | Extra | Where | Why it needs a server |
 |---|---|---|
-| AI reflection and check-in explanations | `worker.js` on Cloudflare | Runs the AI model, keeps limits and rules out of the app |
-| Sync across devices | Supabase (`supabase.sql`) | Stores encrypted copies so another phone can fetch them |
+| AI features (reflection, explanations, summaries, suggestions, moderation) | `worker/worker.js` on Cloudflare | Runs the AI model, keeps limits and rules out of the app |
+| Sync across devices | Supabase (`database/sync.sql`) | Stores encrypted copies so another phone can fetch them |
 | Tester feedback | Netlify Forms | Collects the form answers |
 
 **Why JavaScript?** Browsers only run JavaScript. A web link testers can open on any phone has to be
@@ -19,44 +19,76 @@ JavaScript (or a Python runtime downloaded into the page, which is slow on cheap
 
 ## How the files fit together
 
-`index.html` holds the page skeleton (header, tabs, pop-up containers, welcome screen) and loads one
+The repository has one folder per part of the system:
+
+| Folder | What's in it |
+|---|---|
+| `app/` | The website itself: `index.html`, `css/aura.css`, `js/`, the offline helper `sw.js`, and the install files |
+| `worker/` | `worker.js`, the Cloudflare Worker behind every AI feature, and `SETUP.md` |
+| `database/` | `sync.sql` and `community.sql` for Supabase, with their setup guides |
+| `evals/` | `eval_reflections.py` and its 40 cases, for measuring AI quality |
+| `tests/` | `app/`, `worker/`, `database/` and `evals/` tests, plus `fakes/` |
+| `docs/` | This tour, `HOW-IT-WORKS.md` (system design), diagrams and screenshots |
+
+`app/index.html` holds the page skeleton (header, tabs, pop-up containers, the opening) and loads one
 stylesheet and the scripts below, in this order. They share one global scope, so a later file can use
 anything an earlier one defines.
 
+**`app/js/base/`: loaded first, used by everything**
+
 | File | What it does |
 |---|---|
-| `js/config.js` | **Settings you fill in:** the Worker address, the community switch, Supabase keys |
-| `js/content.js` | Fixed content: Learn cards, exercises, prompts, story tags, the crisis-language check |
-| `js/strings.js` | All interface text in English and Hindi (Hindi is switched off with `HINDI` in `config.js` for now) |
-| `js/core.js` | Storage (`store`), app state (`lang`, `tab`, `view`), small helpers (`t`, `esc`, `$`, `fmt`, `toast`) |
-| `js/install.js` | Installing as an app, the offline helper, asking the browser to keep data |
-| `js/backup.js` | Backup and restore files, with optional encryption |
-| `js/sync.js` | Optional sign-in and end-to-end encrypted sync |
-| `js/ui.js` | `render()`, the header and tabs, pop-up sheets, Settings, colour themes |
-| `js/body.js` | Body check-in and the fixed "worth showing a doctor" rules |
-| `js/today.js` | The Today screen |
-| `js/journal.js` | Journal list, writing, viewing and editing entries |
-| `js/reflection.js` | AI reflection on one entry |
-| `js/story.js` | My Story and sending it to someone |
-| `js/export.js` | Export for my therapist: date range, what to include, AI summary, PDF and text |
-| `js/learn.js` | Learn cards, the article, the books we picked, and "Reading picked for you" (tags → AI suggestions checked by the Worker) |
-| `js/checkin.js` | PHQ-9 and GAD-7 mood check-in |
-| `js/support.js` | The Support tab |
-| `js/pauseplan.js` | The pause plan for anger |
-| `js/community.js` | Talking to the community backend (Supabase for reading, the Worker for posting) |
-| `js/wall.js` | The anonymous Wall: posts, statuses, reactions, replies, reports, the moderator queue (hidden while `COMMUNITY` is false) |
-| `js/calm.js` | Calm now exercises, eyes-closed voice, Just watch scenes |
-| `js/feedback.js` | The tester feedback form |
-| `js/voice.js` | Speech-to-text and read-aloud |
-| `js/actions.js` | What every tap does (see below) |
-| `js/opening.js` | The calm first-visit opening: drifting light, one guided breath, three short screens |
-| `js/main.js` | Start-up: theme, opening, PIN lock, first render, sync |
-| `css/aura.css` | All styles and colour themes |
-| `sw.js` | Offline helper (service worker) |
-| `worker.js` | The Cloudflare Worker: reflections, check-in explanations, export summaries (versioned prompts, checked answers with one retry) and community moderation |
-| `supabase-community.sql` | The community database: tables, who can read and change what, publishing, reports, moderator tools |
-| `tools/eval_reflections.py` | Scores reflections on 40 tricky made-up entries; compares prompt versions |
+| `config.js` | **Settings you fill in:** the Worker address, the community switch, Supabase keys |
+| `content.js` | Fixed content: Learn cards, exercises, prompts, story tags, the crisis-language check |
+| `strings.js` | All interface text in English and Hindi (Hindi is switched off with `HINDI` in `config.js` for now) |
+| `core.js` | Storage (`store`), app state (`lang`, `tab`, `view`), small helpers (`t`, `esc`, `$`, `fmt`, `toast`) |
+| `ui.js` | `render()`, the header and tabs, pop-up sheets, Settings, colour themes |
+
+**`app/js/data/`: keeping data safe**
+
+| File | What it does |
+|---|---|
+| `install.js` | Installing as an app, the offline helper, asking the browser to keep data |
+| `backup.js` | Backup and restore files, with optional encryption |
+| `sync.js` | Optional sign-in and end-to-end encrypted sync |
+
+**`app/js/features/`: one file per feature**
+
+| File | What it does |
+|---|---|
+| `body.js` | Body check-in and the fixed "worth showing a doctor" rules |
+| `today.js` | The Today screen |
+| `journal.js` | Journal list, writing, viewing and editing entries |
+| `reflection.js` | AI reflection on one entry |
+| `story.js` | My Story and sending it to someone |
+| `learn.js` | Reading picked for you (books, articles, research papers) and the From Aura reads |
+| `checkin.js` | PHQ-9 and GAD-7 mood check-in |
+| `support.js` | The Support tab |
+| `pauseplan.js` | The pause plan for anger |
+| `community.js` | Talking to the community backend (Supabase for reading, the Worker for posting) |
+| `wall.js` | The anonymous Wall: posts, statuses, reactions, replies, reports, the moderator queue |
+| `calm.js` | Calm now exercises, eyes-closed voice, Just watch scenes |
+| `feedback.js` | The tester feedback form |
+| `voice.js` | Speech-to-text and read-aloud |
+| `export.js` | Export for my therapist: date range, what to include, AI summary, PDF and text |
+| `opening.js` | The calm first-visit opening: drifting light, one guided breath, three short screens |
+
+**`app/js/start/`: loaded last**
+
+| File | What it does |
+|---|---|
+| `actions.js` | What every tap does (see below) |
+| `main.js` | Start-up: theme, opening, PIN lock, first render, sync |
+
+**Outside the app**
+
+| File | What it does |
+|---|---|
+| `worker/worker.js` | Every AI feature: reflections, check-in explanations, export summaries, verified book and research suggestions, paper summaries and community moderation (versioned prompts, checked answers with one retry) |
+| `database/community.sql` | The community database: tables, who can read and change what, publishing, reports, moderator tools |
+| `evals/eval_reflections.py` | Scores reflections on 40 tricky made-up entries; compares prompt versions |
 | `.github/workflows/tests.yml` | Runs the tests on GitHub after every push |
+| `netlify.toml` | Tells Netlify the website is in `app/`; automatic deploys are paused there |
 
 ## The one pattern to understand: render and data-act
 
@@ -91,15 +123,16 @@ To find what any button does, search `actions.js` for its `data-act` name.
 | Add a new button | Put `data-act="myThing"` on it, then add `if (a === "myThing") {...}` in `actions.js` |
 | Add a new screen | Write `myScreenHTML()`, set `view = {type:"myScreen"}` from a button, and add it to `render()` in `ui.js` |
 | Bring Hindi back | Rewrite the `hi` strings in natural Hindi, have a native speaker review them, then set `HINDI` to `true` in `config.js` |
-| Turn on AI | Deploy the Worker (`SETUP.md`), then set `REFLECT_URL` in `config.js` |
-| Turn on sync | Follow `SETUP-SYNC.md`, then set the Supabase values in `config.js` |
+| Turn on AI | Deploy the Worker (`worker/SETUP.md`), then set `REFLECT_URL` in `config.js` |
+| Turn on sync | Follow `database/SETUP-SYNC.md`, then set the Supabase values in `config.js` |
+| Change an AI prompt | Edit it in `worker/worker.js`, bump its version (e.g. `reflect-v3`), run `evals/eval_reflections.py` before and after, and compare |
 
 After any change, run the tests (`tests/README.md`).
 
 ## Where the data lives
 
 Everything is saved in the browser's `localStorage` under keys starting with `aura.`. The full list is
-in `docs/HOW-IT-WORKS.md`. The main ones are `aura.entries` (journal entries), `aura.story`,
+in `docs/HOW-IT-WORKS.md` (section 6). The main ones are `aura.entries` (journal entries), `aura.story`,
 `aura.screens` (check-in results), `aura.body`, `aura.pp` (pause plan) and `aura.favs`.
 
 ## Design decisions (and how to explain them)

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff4ec">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aura">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/aura.css">
+</head>
+<body>
+<div class="protobar" role="region" aria-label="Prototype controls"><strong>Test version</strong>
+  <label>Theme <select id="palSel"><option value="sunrise">Sunrise</option><option value="teal">Quiet teal</option><option value="lavender">Lavender dusk</option><option value="garden">Garden</option></select></label>
+  <label>Just watch <select id="visSel"><option value="aurora">Aurora</option><option value="tide">Slow tide</option><option value="rain">Rain on glass</option><option value="drift">Drifting lights</option></select></label></div>
+<div class="app">
+  <header>
+    <div class="brand"><span class="dot" aria-hidden="true"></span>Aura</div>
+    <div class="hbtns">
+      <button class="ghost" id="langBtn" aria-label="Language">हिं</button>
+      <button class="quiet" id="setBtn" data-t="settings">Settings</button>
+      <button class="help" id="helpBtn" data-t="help">Help now</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav><div id="tabs"></div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+<div class="lock" id="lock">
+  <div class="dot" style="width:40px;height:40px;margin-bottom:16px"></div>
+  <h2 data-t="locked">Enter your PIN</h2>
+  <input id="pinIn" inputmode="numeric" maxlength="4" type="password" autocomplete="off" aria-label="PIN">
+  <p class="muted" id="pinMsg"></p>
+</div>
+<div class="calm" id="calm" role="dialog" aria-modal="true"><div class="top"><button class="ghost" data-act="calmDone" id="calmDoneBtn">Done</button></div><div class="mid" id="calmBody"></div></div>
+<!-- First-visit opening: a calm arrival, one guided breath, then three short screens. Logic in js/opening.js -->
+<div class="lock op" id="welcome">
+  <canvas class="op-sky" id="opSky" aria-hidden="true"></canvas>
+  <div class="op-stage">
+    <div class="op-top">
+      <span class="op-word">Aura</span>
+      <button class="op-snd" id="opSnd" aria-pressed="false">♪ Tap for sound</button>
+    </div>
+    <div class="op-screens">
+      <section class="op-screen op-center on">
+        <div class="op-orb-wrap"><div class="op-orb" id="opOrb"></div><div class="op-cue" id="opCue"></div></div>
+        <h1>A quiet place to put things down.</h1>
+        <p id="opSub">Before anything else, take one slow breath with me.</p>
+        <div class="op-btns" id="opBreathBtns">
+          <button class="primary" id="opBreathe">Breathe with me</button>
+          <button class="op-ghost" data-op-go="1">Skip</button>
+        </div>
+      </section>
+      <section class="op-screen">
+        <h2>Write what feels heavy.</h2>
+        <p>Aura is a private journal for whenever things feel hard.</p>
+        <p>When you want, it can gently reflect on what you wrote: what it hears, another way to see it, and one small step. Only when you ask.</p>
+        <div class="op-btns"><button class="primary" data-op-go="2">Continue</button></div>
+      </section>
+      <section class="op-screen">
+        <h2>Your words stay with you.</h2>
+        <ul class="op-points">
+          <li><b>Your journal lives on this phone.</b> We don't collect it.</li>
+          <li><b>Sync is optional.</b> If you turn it on, your journal is locked with your own passphrase before it leaves the phone, so nobody else can read it.</li>
+          <li><b>The AI only sees an entry when you tap Reflect,</b> and nothing is stored.</li>
+        </ul>
+        <div class="op-btns"><button class="primary" data-op-go="3">Continue</button></div>
+      </section>
+      <section class="op-screen">
+        <h2>Before you begin</h2>
+        <ul class="op-points">
+          <li><b>Aura is an early test version,</b> not a replacement for a therapist, doctor or emergency help.</li>
+          <li><b>It's for adults, 18 and over.</b></li>
+          <li><b>Aura never diagnoses</b> or suggests medicine.</li>
+        </ul>
+        <div class="op-btns"><button class="primary" id="welcomeOk">I understand, let me in</button></div>
+      </section>
+    </div>
+    <div class="op-foot">
+      <div class="op-dots" id="opDots"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="op-help">In danger right now? Call <a href="tel:112">112</a>. Free counsellor, any time: Tele-MANAS <a href="tel:14416">14416</a></div>
+    </div>
+  </div>
+</div>
+<!-- Filled only while printing an export (export.js) -->
+<div id="printArea" aria-hidden="true"></div>
+<form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="rating"><input name="reflection"><input name="theme"><input name="scene"><input name="exercise">
+  <textarea name="helped"></textarea><textarea name="confusing"></textarea><textarea name="unsafe"></textarea><textarea name="missing"></textarea>
+  <input name="telegram"><input name="lang"><input name="entries">
+</form>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/base/config.js"></script>
+<script src="js/base/content.js"></script>
+<script src="js/base/strings.js"></script>
+<script src="js/base/core.js"></script>
+<script src="js/data/install.js"></script>
+<script src="js/data/backup.js"></script>
+<script src="js/data/sync.js"></script>
+<script src="js/base/ui.js"></script>
+<script src="js/features/body.js"></script>
+<script src="js/features/today.js"></script>
+<script src="js/features/journal.js"></script>
+<script src="js/features/reflection.js"></script>
+<script src="js/features/story.js"></script>
+<script src="js/features/learn.js"></script>
+<script src="js/features/checkin.js"></script>
+<script src="js/features/support.js"></script>
+<script src="js/features/pauseplan.js"></script>
+<script src="js/features/community.js"></script>
+<script src="js/features/wall.js"></script>
+<script src="js/features/calm.js"></script>
+<script src="js/features/feedback.js"></script>
+<script src="js/features/voice.js"></script>
+<script src="js/features/export.js"></script>
+<script src="js/features/opening.js"></script>
+<script src="js/start/actions.js"></script>
+<script src="js/start/main.js"></script>
+</body>
+</html>

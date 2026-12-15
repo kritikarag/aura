@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant A as Aura app
+  participant W as Worker
+  participant M as Workers AI (Gemma 4)
+  P->>A: Taps "Reflect with Aura" on an entry
+  A->>A: Crisis words? Show help sheet first
+  A->>W: POST {entry, recent snippets} (no names, no account)
+  W->>W: Check Origin, per-person and daily caps (KV)
+  W->>M: System rules (reflect-v2) + entry, thinking off
+  M-->>W: Reply
+  W->>W: Parse JSON, check required fields
+  alt Shape is wrong
+    W->>M: Show model its reply, ask for JSON only
+    M-->>W: Second reply
+  end
+  W-->>A: {text, prompt: "reflect-v2", model}
+  A->>A: Show hear / angle / your part / step, store with prompt version
+  Note over W: Nothing is logged or stored by the Worker

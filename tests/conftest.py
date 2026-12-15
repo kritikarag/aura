@@ -1,7 +1,7 @@
 """Shared test setup for Aura's end-to-end tests.
 
 Each test opens the real app in a headless Chrome sized like a phone, and taps through it the way
-a person would. The app is served from this repository by a small local web server.
+a person would. The app (the app/ folder) is served by a small local web server.
 """
 
 import functools
@@ -15,7 +15,9 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+APP = ROOT / "app"  # the website
 TESTS = pathlib.Path(__file__).resolve().parent
+FAKES = TESTS / "fakes"  # stand-ins for Supabase and the community backend
 PHONE = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
 
 
@@ -26,7 +28,7 @@ def app_url():
         def log_message(self, *args):  # keep test output quiet
             pass
 
-    handler = functools.partial(Quiet, directory=str(ROOT))
+    handler = functools.partial(Quiet, directory=str(APP))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}/index.html"
@@ -118,7 +120,7 @@ def make_phone(browser, app_url):
 
 
 def patch_config(context, *, reflect_url=None, hindi=None, community=None):
-    """Change settings in js/config.js for one test only, e.g. point at a mock AI Worker or turn Hindi on.
+    """Change settings in app/js/base/config.js for one test only, e.g. point at a mock AI Worker or turn Hindi on.
     Settings add up: calling it twice keeps both changes."""
     cfg = getattr(context, "_aura_cfg", None)
     first = cfg is None
@@ -144,4 +146,4 @@ def patch_config(context, *, reflect_url=None, hindi=None, community=None):
             body = re.sub(r"const COMMUNITY\s*=\s*\w+;", f"const COMMUNITY = {str(cfg['community']).lower()};", body)
         route.fulfill(response=response, body=body)
 
-    context.route("**/js/config.js", handle)
+    context.route("**/js/base/config.js", handle)

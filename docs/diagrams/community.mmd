@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant A as Aura app
+  participant W as Worker
+  participant M as Workers AI
+  participant SB as Supabase
+  P->>A: Writes a post or reply on the Wall
+  A->>A: Warn if it mentions names
+  A->>W: {mode: "community", text} + sign-in token
+  W->>SB: Is this token a real signed-in person? (free check)
+  W->>W: Phone, email, link or handle? Refuse
+  W->>W: Crisis phrase list? Mark as crisis
+  W->>M: One word: ok / crisis / unsafe / unkind / unsure
+  alt ok
+    W->>SB: community_publish(secret, status visible)
+  else crisis (post)
+    W->>SB: community_publish(secret, status private)
+    W-->>A: crisis: show help sheet
+  else unsure or AI down
+    W->>SB: community_publish(secret, status hidden), waits for moderator
+  else unsafe / unkind / contact
+    W-->>A: Refused, text stays in the box
+  end
+  Note over SB: Author column can't be read. 3 reports hide a post until the moderator decides

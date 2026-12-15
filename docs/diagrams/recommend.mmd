@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  participant A as Aura app
+  participant W as Worker
+  participant M as Workers AI
+  participant OL as Open Library
+  participant GB as Google Books
+  participant OA as OpenAlex
+  participant S as Trusted sites
+  A->>W: {mode: "research", tags}
+  W->>OA: Title search per tag, review papers only
+  OA-->>W: Real papers (no AI involved)
+  W-->>A: Papers (abstracts held back)
+  A->>W: {mode: "recommend", tags}
+  W->>W: Crisis tags? Return help instead
+  W->>M: Suggest 6 books + 5 articles (recommend-v2)
+  M-->>W: Titles, authors, URLs, "why"
+  par For each book
+    W->>OL: Title + author search
+    alt Not found
+      W->>GB: Same search (backup)
+    end
+  and For each article
+    W->>W: On trusted-site list?
+    W->>S: Does the page load?
+  end
+  W->>W: Keep only verified, drop duplicates, cache for a day
+  W-->>A: Books with real covers and summaries, working links
+  A->>W: {mode: "paperSummary", id} (on tap)
+  W->>OA: Fetch the paper's own abstract by id
+  W->>M: Summarise ONLY this abstract (paper-v1)
+  W-->>A: Studied / found / how strong / careful

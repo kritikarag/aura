@@ -1,0 +1,8 @@
+# Netlify settings for Aura.
+[build]
+  # The website lives in the app/ folder.
+  publish = "app"
+  # Netlify's free plan charges credits for every deploy, so automatic deploys are paused:
+  # this command tells Netlify to skip every build. To deploy again, delete the line below
+  # (or click "Trigger deploy" in Netlify after deleting it) and push.
+  ignore = "exit 0"
