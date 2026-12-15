@@ -277,6 +277,14 @@ const oaWork = {
   authorships: [{ author: { display_name: "Ahmet Erzen" } }, { author: { display_name: "B" } }],
   abstract_inverted_index: { Loneliness: [0], was: [1], linked: [2], to: [3], depression: [4] },
 };
+// Burnout papers are cited far more than loneliness ones, and some are written for doctors.
+const burnoutWorks = [
+  ["W1", "Physician burnout: contributors and solutions", 9000],
+  ["W2", "Burnout and work engagement", 8000],
+  ["W3", "Burnout among nurses: a systematic review", 7000],
+  ["W4", "Burnout: a review of theory", 6000],
+  ["W5", "Recovery from burnout", 5000],
+].map(([id, title, cites]) => ({ ...oaWork, id: "https://openalex.org/" + id, title, cited_by_count: cites }));
 let oaDown = false;
 const resFetched = [];
 globalThis.fetch = async (url, init = {}) => {
@@ -284,7 +292,8 @@ globalThis.fetch = async (url, init = {}) => {
   resFetched.push(url);
   if (url.startsWith("https://api.openalex.org/works?")) {
     if (oaDown) return new Response("down", { status: 503 });
-    return new Response(JSON.stringify({ results: url.includes("loneliness") ? [oaWork] : [] }), { status: 200 });
+    const results = url.includes("loneliness") ? [oaWork] : url.includes("burnout") ? burnoutWorks : [];
+    return new Response(JSON.stringify({ results }), { status: 200 });
   }
   if (url.startsWith("https://api.openalex.org/works/W123")) return new Response(JSON.stringify(oaWork), { status: 200 });
   if (url.startsWith("https://api.openalex.org/works/")) return new Response("{}", { status: 404 });
@@ -320,6 +329,24 @@ await test("research: real papers from the catalogue, no AI used, no abstract se
   assert.equal(p.authors, "Ahmet Erzen et al.");
   assert.equal(p.link, "https://doi.org/10.1177/0020764018776349");
   assert.equal(p.abstract, undefined);
+});
+
+await test("research: every tag gets a turn, and papers written for one profession are skipped", async () => {
+  const d = await (await worker.fetch(post({ mode: "research", tags: ["burnout", "loneliness"] }), env([sumReply]))).json();
+  const ids = d.papers.map(p => p.id);
+  assert.deepEqual(ids.slice(0, 2).sort(), ["oa:W123", "oa:W2"], "both tags lead, not just the most cited");
+  assert.ok(!ids.includes("oa:W1") && !ids.includes("oa:W3"), "doctor and nurse papers skipped");
+  const nurse = await (await worker.fetch(post({ mode: "research", tags: ["burnout", "nursing"] }), env([sumReply]))).json();
+  assert.ok(nurse.papers.some(p => p.id === "oa:W3"), "kept when the person's own tags mention that work");
+});
+
+await test("research: the OpenAlex key is sent when it's set, and never otherwise", async () => {
+  resFetched.length = 0;
+  await worker.fetch(post({ mode: "research", tags: ["grief"] }), env([sumReply], { OPENALEX_KEY: "k123" }));
+  assert.ok(resFetched.some(u => u.startsWith("https://api.openalex.org/works?") && u.includes("api_key=k123")));
+  resFetched.length = 0;
+  await worker.fetch(post({ mode: "research", tags: ["anger"] }), env([sumReply]));
+  assert.ok(!resFetched.some(u => u.includes("api_key")));
 });
 
 await test("research: Europe PMC fills in when OpenAlex is down", async () => {

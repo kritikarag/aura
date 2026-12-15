@@ -643,7 +643,7 @@ async function searchEuropePMC(tags) {
   const r = await fetch(
     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=12&query=" +
       encodeURIComponent(query),
-    { signal: AbortSignal.timeout(10000) },
+    { signal: AbortSignal.timeout(25000) }, // Europe PMC often takes 15-25 s
   );
   if (!r.ok) throw new Error("epmc " + r.status);
   return ((await r.json()).resultList || { result: [] }).result.map(epmcPaper).filter(Boolean);
@@ -678,8 +678,14 @@ function openAlexPaper(w) {
   };
 }
 
-// OpenAlex: one title search per tag (fast, no key), merged and ranked by how often they're cited.
-async function searchOpenAlex(tags) {
+// OpenAlex needs a free API key (since Feb 2026). Without one, Cloudflare's shared addresses run out
+// of the tiny keyless allowance, so set OPENALEX_KEY as a Secret.
+const openAlexAuth = env =>
+  "&mailto=aura-app@users.noreply.github.com" +
+  (env && env.OPENALEX_KEY ? "&api_key=" + encodeURIComponent(env.OPENALEX_KEY) : "");
+
+// OpenAlex: one title search per tag (fast), merged and ranked by how often they're cited.
+async function searchOpenAlex(tags, env) {
   const select =
     "id,title,publication_year,cited_by_count,open_access,primary_location,doi,authorships,abstract_inverted_index";
   const lists = await Promise.all(
@@ -695,21 +701,40 @@ async function searchOpenAlex(tags) {
           encodeURIComponent(words) +
           "&select=" +
           select +
-          "&mailto=aura-app@users.noreply.github.com",
+          openAlexAuth(env),
         { signal: AbortSignal.timeout(10000) },
       );
       if (!r.ok) throw new Error("openalex " + r.status);
       return (await r.json()).results || [];
     }),
   );
-  const seen = new Set();
-  return lists
-    .flat()
-    .filter(w => !seen.has(w.id) && seen.add(w.id))
-    .sort((a, b) => (b.cited_by_count || 0) - (a.cited_by_count || 0))
+  return takeTurns(
+    lists.map(l => l.sort((a, b) => (b.cited_by_count || 0) - (a.cited_by_count || 0))),
+  )
     .map(openAlexPaper)
     .filter(Boolean);
 }
+
+// Each tag's list is ranked by citations; the lists then take turns, so a heavily cited topic
+// (burnout) can't crowd out a quieter one (loneliness). Duplicates are dropped.
+function takeTurns(lists) {
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; lists.some(l => i < l.length); i++)
+    for (const l of lists)
+      if (i < l.length && !seen.has(l[i].id)) {
+        seen.add(l[i].id);
+        out.push(l[i]);
+      }
+  return out;
+}
+
+// Reviews written for one profession (physician burnout, nurses' stress) read oddly to a general
+// reader, so they're skipped unless the person's own tags mention that work.
+const PROFESSION =
+  /\b(physicians?|doctors?|nurs(e|es|ing)|surgeons?|residents|medical students?|clinicians?|health ?care (workers?|professionals?|staff)|dentists?|pharmacists?|midwi(fe|ves)|teachers?|police|military|veterans?|athletes?)\b/i;
+const forGeneralReader = (papers, tags) =>
+  PROFESSION.test(tags.join(" ")) ? papers : papers.filter(p => !PROFESSION.test(p.title));
 
 async function research(env, body, h, day, ip) {
   const tags = (Array.isArray(body.tags) ? body.tags : [])
@@ -727,13 +752,13 @@ async function research(env, body, h, day, ip) {
     return json({ error: "limit", scope: "user" }, 429, h);
   let papers = [];
   try {
-    papers = await searchOpenAlex(tags);
+    papers = forGeneralReader(await searchOpenAlex(tags, env), tags);
   } catch {
     papers = [];
   }
   if (papers.length < 3) {
     try {
-      const more = await searchEuropePMC(tags);
+      const more = forGeneralReader(await searchEuropePMC(tags), tags);
       const seen = new Set(papers.map(p => norm(p.title)));
       papers = papers.concat(more.filter(p => !seen.has(norm(p.title))));
     } catch {
@@ -748,14 +773,13 @@ async function research(env, body, h, day, ip) {
 }
 
 // Fetch a paper's abstract by its id, so a summary is always grounded in the real paper.
-async function paperById(id) {
+async function paperById(id, env) {
   const m = String(id || "").match(/^epmc:([A-Z]{2,4}):([A-Za-z0-9]+)$|^oa:(W\d+)$/);
   if (!m) return null;
   if (m[3]) {
-    const r = await fetch(
-      `https://api.openalex.org/works/${m[3]}?mailto=aura-app@users.noreply.github.com`,
-      { signal: AbortSignal.timeout(10000) },
-    );
+    const r = await fetch(`https://api.openalex.org/works/${m[3]}?` + openAlexAuth(env).slice(1), {
+      signal: AbortSignal.timeout(10000),
+    });
     return r.ok ? openAlexPaper(await r.json()) : null;
   }
   const r = await fetch(
@@ -774,7 +798,7 @@ async function paperSummary(env, body, h, day, ip) {
     const hit = await env.AURA_LIMITS.get(key);
     if (hit) return json({ ...JSON.parse(hit), cached: true }, 200, h);
   }
-  const paper = await paperById(body.id).catch(() => null);
+  const paper = await paperById(body.id, env).catch(() => null);
   if (!paper) return json({ error: "notfound" }, 404, h);
   const global = parseInt(env.GLOBAL_DAILY || "250", 10);
   if (!(await bump(env, `g:${day}`, global)))

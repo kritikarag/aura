@@ -34,6 +34,9 @@ In **Settings → Variables and Secrets**, add:
 - Optional, for Learn's book suggestions: `GOOGLE_BOOKS_KEY` (Secret) if Google's free shared quota
   ever runs short, and `REC_PROVIDER=gemini` plus `GEMINI_API_KEY` (Secret) to use Gemini's free tier
   for suggestions only (Google may use free-tier inputs to improve its products, so it's off by default).
+- Recommended, for Learn's research papers: `OPENALEX_KEY` (Secret). OpenAlex needs a free API key
+  since February 2026: make an account at openalex.org, verify your email, and copy the key from
+  Settings → API key. Without it, research papers often come back empty.
 
 A reflection uses about 14 of the 10,000 free neurons a day, so `GLOBAL_DAILY` up to about 650 stays
 free. When it's reached, people see "Aura's free reflections are used up for today" and nothing is charged.
