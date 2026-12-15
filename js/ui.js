@@ -54,14 +54,14 @@ function gentleSheet() {
 }
 function settingsSheet() {
   const pin = store.get("pin", null);
-  openSheet(`<h2>${t("setH")}</h2><label>${t("lang")}</label><div class="row"><button class="chip" data-setlang="en" aria-pressed="${lang === "en"}">English</button><button class="chip" data-setlang="hi" aria-pressed="${lang === "hi"}">हिंदी</button></div>
+  openSheet(`<h2>${t("setH")}</h2>${HINDI ? `<label>${t("lang")}</label><div class="row"><button class="chip" data-setlang="en" aria-pressed="${lang === "en"}">English</button><button class="chip" data-setlang="hi" aria-pressed="${lang === "hi"}">हिंदी</button></div>` : ""}
   <label for="newPin">${pin ? t("pinOn") : t("pinSet")}</label>${pin ? `<button data-act="pinOff">${t("pinOff")}</button>` : `<div class="row"><input id="newPin" inputmode="numeric" maxlength="4" type="password" style="max-width:140px"><button data-act="pinSave">${t("pinSave")}</button></div>`}
   <label class="eyes" style="margin-top:18px"><input type="checkbox" data-learnsug ${store.get("learnSuggest", true) ? "checked" : ""}> ${t("suggestSet")}</label><p class="note">${t("suggestSetP")}</p>
   ${syncSettingsHTML()}
   <h3 style="margin-top:20px">${t("bkH")}</h3><p class="note">${store.get("lastBackup", 0) ? esc(t("bkLast").replace("{d}", fmt(store.get("lastBackup", 0)))) : t("bkNever")}</p><button data-act="bkOpen">${t("bkBtn")}</button>
   <h3 style="margin-top:20px">${t("instH")}</h3>${installHTML()}
   <p style="margin-top:18px"><button data-act="fb">${t("feedback")}</button></p>
-  <p style="margin-top:20px"><button data-act="clear" style="color:var(--coral)">${t("clear")}</button></p><p class="note">${t("aboutP")}</p>
+  <p style="margin-top:20px"><button class="danger" data-act="clear">${t("clear")}</button></p><p class="note">${t("aboutP")}</p>
   <button class="primary" data-act="closeSheet">${t("close")}</button>`);
 }
 

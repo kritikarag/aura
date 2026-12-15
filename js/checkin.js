@@ -171,7 +171,7 @@ function screenResHTML() {
   <div class="card" style="margin-top:12px"><h3>${t("scrSumH")}</h3><p class="muted">${t("scrSumP")}</p>
    <div class="row">${navigator.share ? `<button class="primary" data-act="scrSend">${t("sendTo")}</button>` : ""}<button data-act="scrCopy">${t("copyText")}</button></div></div>
   ${hist.length ? `<h3 style="margin-top:18px">${t("scrHist")}</h3>${hist.map(x => `<p class="muted" style="margin:4px 0">${fmt(x.ts)} · PHQ-9 ${x.phq9.score} · GAD-7 ${x.gad7.score}</p>`).join("")}` : ""}
-  <p class="note" style="margin-top:12px">${t("scrAgain")}</p><button class="ghost" data-act="scrDelete" style="color:var(--coral)">${t("scrDel")}</button>`;
+  <p class="note" style="margin-top:12px">${t("scrAgain")}</p><button class="ghost danger" data-act="scrDelete">${t("scrDel")}</button>`;
 }
 async function screenExplain() {
   const all = store.get("screens", []),

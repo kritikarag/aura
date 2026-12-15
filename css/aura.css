@@ -272,6 +272,11 @@ a.btn {
   display: inline-flex;
   align-items: center;
 }
+/* Buttons come in four kinds, so the eye knows what matters:
+   .primary  filled: the one main thing to do on a card (Save, Breathe, Post)
+   (default) soft tinted: other actions (More exercises, Make a pause plan, Read)
+   .ghost    text only, in the accent colour: small or "back" actions (Skip, Cancel, Hide)
+   .chip     outlined pill: choices you pick from (feelings, topics, symptoms) */
 button,
 .btn {
   font:
@@ -282,14 +287,24 @@ button,
   min-height: 44px;
   padding: 8px 16px;
   cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border: 1px solid transparent;
+  background: var(--teal-bg);
+  color: var(--teal);
+  transition:
+    filter 0.15s,
+    transform 0.1s;
+}
+button:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .primary {
   background: var(--teal);
   border-color: var(--teal);
   color: light-dark(#fff, #0f1a1d);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--teal) 28%, transparent);
 }
 .help {
   background: var(--coral);
@@ -299,6 +314,19 @@ button,
 }
 .ghost {
   background: none;
+  border-color: transparent;
+  color: var(--teal);
+  padding: 8px 12px;
+}
+.ghost:hover:not(:disabled) {
+  background: var(--teal-bg);
+  filter: none;
+}
+/* Settings and other quiet header buttons */
+.quiet {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
 }
 button:focus-visible,
 textarea:focus-visible,
@@ -339,11 +367,15 @@ button:disabled {
   border-radius: 999px;
   padding: 6px 14px;
   min-height: 40px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 .chip[aria-pressed="true"] {
   background: var(--teal-bg);
   border-color: var(--teal);
   color: var(--teal);
+  font-weight: 600;
 }
 textarea,
 input {
@@ -660,8 +692,21 @@ label {
   gap: 8px;
 }
 .calmtools button {
-  min-height: 64px;
+  min-height: 72px;
   line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    var(--teal-bg),
+    color-mix(in srgb, var(--coral) 12%, var(--card))
+  );
+  color: var(--ink);
+  font-size: 15px;
 }
 @media (prefers-reduced-motion: reduce) {
   .bub {
@@ -1196,4 +1241,51 @@ input[type="date"] {
 .react.sm {
   font-size: 15px;
   padding: 4px 8px;
+}
+
+/* Whole cards that are tappable (journal entries, article links) keep the card look, not button colours. */
+button.card,
+button.entry,
+button.book {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: inherit;
+  text-align: left;
+}
+button.card:hover:not(:disabled),
+button.entry:hover:not(:disabled),
+button.book:hover:not(:disabled) {
+  filter: none;
+  border-color: var(--teal);
+}
+
+/* Actions that delete or erase something */
+.danger {
+  background: color-mix(in srgb, var(--coral) 12%, var(--card));
+  color: var(--coral);
+}
+.ghost.danger {
+  background: none;
+}
+.ghost.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--coral) 12%, var(--card));
+}
+
+/* Learn: Aura's own reads, set apart from the suggestions above */
+.fromaura {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.fromaura h2 {
+  margin: 0 0 4px;
+}
+.fromaura > h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--soft);
+  font-family: Figtree, sans-serif;
 }

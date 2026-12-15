@@ -12,7 +12,7 @@ function calmToolsHTML() {
         `<button data-calm="${k}">${/\s/.test(EX[k][lang].n) ? esc(EX[k][lang].n) : `<span style="white-space:nowrap">${esc(EX[k][lang].n)}</span>`}</button>`,
     )
     .join("")}</div>
-  <p style="margin:8px 0 0"><button class="ghost" data-act="exLib" style="padding-left:0">${t("moreEx")} →</button></p>
+  <p style="margin:8px 0 0"><button data-act="exLib">${t("moreEx")} →</button></p>
   <label class="eyes"><input type="checkbox" data-eyes ${on ? "checked" : ""}> ${t("eyesL")}</label>${on ? `<p class="note">${t("eyesWarn")}</p>` : ""}`;
 }
 let actx = null;

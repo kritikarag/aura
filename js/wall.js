@@ -160,7 +160,7 @@ function postHTML(p, r, isMine, nReplies) {
   <p style="white-space:pre-wrap">${esc(p.body)}</p>
   ${p.status === "visible" ? reactRowHTML(p.id, r) : ""}
   <div class="row" style="margin-top:6px">${p.status === "visible" ? `<button class="ghost" data-replies="${p.id}">${reps ? t("cmHideReplies") : t("reply") + (nReplies ? ` · ${nReplies}` : "")}</button>` : ""}
-   ${isMine ? `<button class="ghost" data-cmdel="post:${p.id}" style="color:var(--coral)">${t("cmDelete")}</button>` : `<button class="ghost" data-cmreport="post:${p.id}">${t("cmReport")}</button>`}</div>
+   ${isMine ? `<button class="ghost danger" data-cmdel="post:${p.id}">${t("cmDelete")}</button>` : `<button class="ghost" data-cmreport="post:${p.id}">${t("cmReport")}</button>`}</div>
   ${
     reps
       ? `<div class="replies">${reps.length ? reps.map(x => replyHTML(x)).join("") : `<p class="note">${p.want === 0 ? t("noReplies") : t("cmNoReplies")}</p>`}
@@ -175,7 +175,7 @@ function postHTML(p, r, isMine, nReplies) {
 
 function replyHTML(x) {
   return `<div class="rep"><small class="muted">${x.mine ? t("you") : esc(x.nickname)} · ${ago(x.created_at)}${x.status === "hidden" ? " · " + t("cmReview") : ""}</small><p style="margin:2px 0 4px;white-space:pre-wrap">${esc(x.body)}</p>
-  ${x.mine ? `<button class="ghost sm" data-cmdel="reply:${x.id}:${x.post_id}" style="color:var(--coral)">${t("cmDelete")}</button>` : `<button class="ghost sm" data-cmreport="reply:${x.id}">${t("cmReport")}</button>`}</div>`;
+  ${x.mine ? `<button class="ghost danger sm" data-cmdel="reply:${x.id}:${x.post_id}">${t("cmDelete")}</button>` : `<button class="ghost sm" data-cmreport="reply:${x.id}">${t("cmReport")}</button>`}</div>`;
 }
 
 function modQueueHTML() {
@@ -187,7 +187,7 @@ function modQueueHTML() {
           .map(
             x =>
               `<div class="rep"><small class="muted">${t(x.target_kind === "post" ? "modPost" : "modReply")} · ${esc(x.nickname)} · ${x.report_count} ${t("modReports")}${x.status === "hidden" ? " · " + t("modHidden") : ""}${x.reasons && x.reasons.length ? " · " + esc(x.reasons.join(", ")) : ""}</small><p style="margin:2px 0 6px;white-space:pre-wrap">${esc(x.body)}</p>
-   <div class="row"><button data-mod="${x.target_kind}:${x.id}:visible">${t("modShow")}</button><button data-mod="${x.target_kind}:${x.id}:removed">${t("modRemove")}</button><button class="ghost" data-mod="${x.target_kind}:${x.id}:ban" style="color:var(--coral)">${t("modBan")}</button></div></div>`,
+   <div class="row"><button data-mod="${x.target_kind}:${x.id}:visible">${t("modShow")}</button><button data-mod="${x.target_kind}:${x.id}:removed">${t("modRemove")}</button><button class="ghost danger" data-mod="${x.target_kind}:${x.id}:ban">${t("modBan")}</button></div></div>`,
           )
           .join("")
       : `<p class="muted" style="margin:0">${t("modEmpty")}</p>`

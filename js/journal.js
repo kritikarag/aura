@@ -4,7 +4,7 @@
 function journalHTML() {
   const e = entries().slice().reverse();
   return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">${t("entries")}</h1><button class="primary" data-act="new">${t("newEntry")}</button></div>
-  ${e.length ? `<p style="margin:-4px 0 14px"><button class="ghost" data-act="export" style="padding-left:0">${t("exOpen")}</button></p>` : ""}
+  ${e.length ? `<p style="margin:-4px 0 14px"><button data-act="export">${t("exOpen")}</button></p>` : ""}
   ${e.length ? e.map(x => `<button class="card entry" data-open="${x.id}"><small>${fmt(x.ts)}${x.mood != null ? `<span class="mood">${t("moods")[x.mood]}</span>` : ""}${x.voice ? ` · ${t("voiceTag")}` : ""}${x.share && x.share !== "private" ? ` · ${shareLabel(x)}` : ""}</small>${x.prompt ? `<strong>${esc(x.prompt)}</strong><br>` : ""}${esc(x.text.slice(0, 140))}${x.text.length > 140 ? "…" : ""}</button>`).join("") : `<div class="card"><p class="muted">${t("noEntries")}</p></div>`}`;
 }
 function shareLabel(x) {
@@ -96,7 +96,7 @@ function entryHTML(id) {
      .join("")}</div>
    ${shareOptsHTML(x, names)}
   </div>
-  <button class="ghost" data-act="delete" style="color:var(--coral)">${t("del")}</button>`;
+  <button class="ghost danger" data-act="delete">${t("del")}</button>`;
 }
 function shareOptsHTML(x, names) {
   const sel = view.shareSel || x.share || "private";

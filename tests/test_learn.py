@@ -54,7 +54,6 @@ def test_tags_to_checked_books_and_articles(phone):
     card = phone.page.inner_text(".book")
     assert "Self-Compassion" in card and "Kristin Neff" in card and "stop beating yourself up." in card
     assert "A second sentence" not in card, "the card shows a one-line summary"
-    assert "12 suggestions didn't pass" in phone.page.inner_text("main")
     assert phone.page.get_attribute(".artlink", "href") == "https://www.mind.org.uk/loneliness/"
 
     phone.page.click(".book")
@@ -85,7 +84,7 @@ def test_no_worker_means_no_ai_button_but_picked_books_stay(phone):
     phone.open()
     phone.tab("learn")
     assert not phone.page.is_visible('[data-act="recGo"]')
-    assert "Books we picked" in phone.page.inner_text("main")
+    assert "books aura recommends" in phone.page.inner_text("main").lower()
 
 
 def test_export_from_my_story_has_the_story_ticked(phone):

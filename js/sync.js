@@ -322,7 +322,7 @@ async function syncPassSheet() {
       ? `<h2>${t("passUnlockH")}</h2><p class="muted">${t("passUnlockP")}</p>
    <label for="sp1">${t("passL")}</label><input id="sp1" type="password" autocomplete="current-password">
    <p style="margin-top:12px"><button class="primary" data-act="syncUnlock">${t("passUnlock")}</button></p>
-   <p class="note" style="margin-top:18px">${t("passForgotP")}</p><button class="ghost" data-act="syncReset" style="color:var(--coral)">${t("passForgot")}</button>
+   <p class="note" style="margin-top:18px">${t("passForgotP")}</p><button class="ghost danger" data-act="syncReset">${t("passForgot")}</button>
    <button class="ghost" data-act="closeSheet">${t("later")}</button>`
       : `<h2>${t("passCreateH")}</h2><p class="muted">${t("passCreateP")}</p>
    <label for="sp1">${t("passL")}</label><input id="sp1" type="password" autocomplete="new-password">
@@ -355,5 +355,5 @@ function syncSettingsHTML() {
     return `<h3 style="margin-top:20px">${t("syncH")}</h3><p class="note">${who}</p><button class="primary" data-act="syncPass">${t("syncFinish")}</button> <button class="ghost" data-act="syncOut">${t("syncOut")}</button>`;
   return `<h3 style="margin-top:20px">${t("syncH")}</h3><p class="note">${who}<br><span id="syncLine">${syncLineText()}</span></p>
    <div class="row"><button data-act="syncNowBtn">${t("syncNow")}</button><button class="ghost" data-act="syncOut">${t("syncOut")}</button></div>
-   <p style="margin-top:8px"><button class="ghost" data-act="syncDelete" style="color:var(--coral)">${syncConfirm === "del" ? t("syncDelSure") : t("syncDel")}</button></p>`;
+   <p style="margin-top:8px"><button class="ghost danger" data-act="syncDelete">${syncConfirm === "del" ? t("syncDelSure") : t("syncDel")}</button></p>`;
 }

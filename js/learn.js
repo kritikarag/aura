@@ -12,7 +12,7 @@ function cardHTML(c, full) {
     full
       ? `<p>${esc(x.b)}</p><p class="note"><em>${t("source")}: ${esc(c.src)}</em></p>
   <div class="row"><button class="primary" data-cardwrite="${c.id}">${t("writeAbout")}</button><button class="chip" data-cardsave="${c.id}" aria-pressed="${!!saved}">${saved ? t("savedCard") : t("saveCard")}</button></div>`
-      : `<button class="ghost" data-cardopen="${c.id}" style="padding-left:0">${t("read")} →</button>`
+      : `<button data-cardopen="${c.id}">${t("read")} →</button>`
   }</div>`;
 }
 function learnHTML() {
@@ -28,9 +28,10 @@ function learnHTML() {
   const list = CARDS.filter(c => !learnTopic || c.topic === learnTopic);
   return `<h1>${t("learnH")}</h1><p class="muted">${t("learnP")}</p>
   ${recHTML()}
-  <p class="note" style="margin:14px 0 6px">${t("todayCard")}</p>${cardHTML(day, true)}
-  <h2 style="margin-top:22px">${t("articles")}</h2><button class="card entry" data-act="artOpen"><small>${ARTICLE.time} ${t("min")}</small><strong>${esc(ARTICLE.t)}</strong></button>
-  <h2 style="margin-top:22px">${t("learn")}</h2><div class="row" style="margin-bottom:12px"><button class="chip" data-ltopic="" aria-pressed="${!learnTopic}">${t("allTopics")}</button>${Object.keys(
+  <section class="fromaura"><h2>${t("fromAuraH")}</h2><p class="muted" style="margin-top:0">${t("fromAuraP")}</p>
+  <h3>${t("todayCard")}</h3>${cardHTML(day, true)}
+  <h3>${t("longRead")}</h3><button class="card entry" data-act="artOpen"><small>${ARTICLE.time} ${t("min")}</small><strong>${esc(ARTICLE.t)}</strong></button>
+  <h3>${t("shortReads")}</h3><div class="row" style="margin-bottom:12px"><button class="chip" data-ltopic="" aria-pressed="${!learnTopic}">${t("allTopics")}</button>${Object.keys(
     TOPICS.en,
   )
     .map(
@@ -39,8 +40,8 @@ function learnHTML() {
     )
     .join("")}</div>
   ${list.map(c => cardHTML(c, openCard === c.id)).join("")}
-  <h2 style="margin-top:22px">${t("booksPicked")}</h2><p class="note">${t("bookNote")}</p>
-  ${BOOKS.map(b => `<div class="card"><strong>${esc(b.t)}</strong><br><span class="note">${esc(b.a)}</span><p style="margin:6px 0 0">${esc(b[lang])}</p></div>`).join("")}`;
+  <h3>${t("booksPicked")}</h3><p class="note">${t("bookNote")}</p>
+  ${BOOKS.map(b => `<div class="card"><strong>${esc(b.t)}</strong><br><span class="note">${esc(b.a)}</span><p style="margin:6px 0 0">${esc(b[lang])}</p></div>`).join("")}</section>`;
 }
 function suggestFor(text, mood) {
   if (!store.get("learnSuggest", true) || CRISIS.test(text) || mood === 0) return null;
@@ -107,8 +108,6 @@ function recResultsHTML() {
     arts = rec.articles || [];
   if (!books.length && !arts.length)
     return `<div class="card"><p class="muted" style="margin:0">${t("recNone")}</p></div>`;
-  const dropped =
-    (rec.checked ? rec.checked.books + rec.checked.articles : 0) - books.length - arts.length;
   return `${
     books.length
       ? `<h2 style="margin-top:22px">${t("recBooks")}</h2><div class="bookgrid">${books
@@ -128,8 +127,7 @@ function recResultsHTML() {
           )
           .join("")}`
       : ""
-  }
-  <p class="note">${t("recChecked")}${dropped > 0 ? " " + t("recDropped").replace("{n}", dropped) : ""}</p>`;
+  }`;
 }
 
 function bookSheet(i) {

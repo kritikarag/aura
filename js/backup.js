@@ -139,6 +139,6 @@ function backupSheet() {
   <h3 style="margin-top:22px">${t("bkRestoreH")}</h3><p class="muted">${t("bkRestoreP")}</p>
   <label for="bkFile">${t("bkFileL")}</label><input id="bkFile" type="file" accept=".json,application/json">
   <label for="bkPass2">${t("bkPass2L")}</label><input id="bkPass2" type="password" autocomplete="current-password">
-  <p style="margin-top:12px"><button data-act="bkRestore" style="color:var(--coral)">${t("bkRestore")}</button></p>
+  <p style="margin-top:12px"><button class="danger" data-act="bkRestore">${t("bkRestore")}</button></p>
   <button class="ghost" data-act="closeSheet">${t("close")}</button>`);
 }

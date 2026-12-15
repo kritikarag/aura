@@ -177,11 +177,25 @@ const aiPicks = JSON.stringify({
   ],
 });
 const fetched = [];
+let olDown = false;
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
   fetched.push(url);
+  if (url.startsWith("https://openlibrary.org/search.json")) {
+    if (olDown) return new Response("busy", { status: 503 });
+    const title = decodeURIComponent(url.split("title=")[1].split("&")[0]);
+    const docs = /self-compassion/i.test(title)
+      ? [{ key: "/works/OL1W", title: "Self-Compassion", author_name: ["Kristin Neff"], cover_i: 42, first_publish_year: 2011 }]
+      : [];
+    return new Response(JSON.stringify({ docs }), { status: 200 });
+  }
+  if (url === "https://openlibrary.org/works/OL1W.json")
+    return new Response(
+      JSON.stringify({ description: { value: "Dr. Kristin Neff shows how to stop beating yourself up.\r\n\r\n----------\r\nAlso contained in: other editions" } }),
+      { status: 200 },
+    );
   if (url.startsWith("https://www.googleapis.com/books/")) {
-    const q = decodeURIComponent(url.split("q=")[1]);
+    const q = decodeURIComponent(url.split("q=")[1].split("&")[0]);
     const items = q.includes("Self-Compassion")
       ? [
           {
@@ -189,14 +203,14 @@ globalThis.fetch = async (url, init = {}) => {
               title: "Self-Compassion",
               subtitle: "The Proven Power of Being Kind to Yourself",
               authors: ["Kristin Neff"],
-              description: "<p>Dr. Kristin Neff shows how to stop beating yourself up.</p>",
+              description: "<p>Google's description of the book.</p>",
               imageLinks: { thumbnail: "http://books.google.com/cover.jpg&edge=curl" },
               infoLink: "http://books.google.co.in/books?id=abc",
               publishedDate: "2011-04-19",
             },
           },
         ]
-      : [{ volumeInfo: { title: "Something Else", authors: ["Someone"], description: "x" } }];
+      : [];
     return new Response(JSON.stringify({ items }), { status: 200 });
   }
   if (url === "https://www.mind.org.uk/loneliness/") return new Response("ok");
@@ -204,19 +218,34 @@ globalThis.fetch = async (url, init = {}) => {
   throw new Error("unexpected fetch " + url);
 };
 
-await test("learn: only real books and working trusted links come back", async () => {
+await test("learn: only real books and working trusted links come back (Open Library, no key)", async () => {
   const d = await (await worker.fetch(post({ mode: "recommend", tags: ["loneliness", "self-criticism"] }), env([aiPicks]))).json();
   assert.equal(d.books.length, 1, "the made-up book and the duplicate are dropped");
   const b = d.books[0];
   assert.equal(b.author, "Kristin Neff");
-  assert.match(b.summary, /^Dr\. Kristin Neff/); // the real description, HTML removed
-  assert.equal(b.cover, "https://books.google.com/cover.jpg");
+  assert.equal(b.summary, "Dr. Kristin Neff shows how to stop beating yourself up.", "real description, editions list removed");
+  assert.equal(b.cover, "https://covers.openlibrary.org/b/id/42-L.jpg");
   assert.match(b.links.amazon, /^https:\/\/www\.amazon\.in\/s\?k=/);
   assert.match(b.links.goodreads, /^https:\/\/www\.goodreads\.com\/search\?q=/);
-  assert.equal(b.links.google, "https://books.google.co.in/books?id=abc");
+  assert.match(b.links.google, /^https:\/\/www\.google\.com\/search\?tbm=bks&q=/);
   assert.deepEqual(d.articles.map(a => a.site), ["mind.org.uk"], "broken and untrusted links are dropped");
   assert.ok(!fetched.some(u => u.includes("randomblog")), "untrusted sites are never even opened");
-  assert.equal(d.prompt, "recommend-v1");
+  assert.equal(d.prompt, "recommend-v2");
+});
+
+await test("learn: with your own Google Books key, Google is checked first", async () => {
+  const d = await (await worker.fetch(post({ mode: "recommend", tags: ["self-worth"] }), env([aiPicks], { GOOGLE_BOOKS_KEY: "k" }))).json();
+  assert.equal(d.books[0].summary, "Google's description of the book.");
+  assert.equal(d.books[0].cover, "https://books.google.com/cover.jpg");
+  assert.equal(d.books[0].links.google, "https://books.google.co.in/books?id=abc");
+});
+
+await test("learn: if Open Library is down, Google Books is the backup", async () => {
+  olDown = true;
+  const d = await (await worker.fetch(post({ mode: "recommend", tags: ["shame"] }), env([aiPicks]))).json();
+  olDown = false;
+  assert.equal(d.books.length, 1);
+  assert.equal(d.books[0].summary, "Google's description of the book.");
 });
 
 await test("learn: tags that sound like danger get help, not books", async () => {
